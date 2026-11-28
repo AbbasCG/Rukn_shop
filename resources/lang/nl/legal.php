@@ -22,6 +22,8 @@ return [
         'what_review' => 'De beoordeling, je review en de naam die je kiest; die worden na goedkeuring in de winkel getoond, nooit je e-mailadres of bestelling. De review blijft gekoppeld aan je bestelling, zodat we weten dat hij van een echte koper komt. Je kunt ons altijd vragen je review te verwijderen.',
         'what_stock_title' => 'Als je vraagt om bericht wanneer een product terug is',
         'what_stock' => 'Je e-mailadres, het product (en de maat/kleur) en de taal van de pagina. We gebruiken dit alleen om je één e-mail te sturen als het artikel weer op voorraad is; je vroeg er zelf om (toestemming, artikel 6 lid 1 sub a AVG). Je kunt die toestemming altijd intrekken door ons te mailen.',
+        'what_newsletter_title' => 'Als je je aanmeldt voor de nieuwsbrief',
+        'what_newsletter' => 'Je e-mailadres, de taal en wanneer je bevestigde. We sturen de nieuwsbrief pas nadat je per e-mail hebt bevestigd (je toestemming, artikel 6 lid 1 sub a AVG). Elke nieuwsbrief heeft een afmeldlink; je kunt je ook in je profiel afmelden.',
         'what_payment_title' => 'Betaling',
         'what_payment_online' => 'Wij zien en bewaren nooit je kaart- of bankgegevens. Online betalingen worden afgehandeld door onze betaaldienst Mollie; wij ontvangen alleen de status van de betaling en een betaalreferentie.',
         'what_payment_cod' => 'Je betaalt bij aflevering. Wij ontvangen en bewaren geen kaart- of bankgegevens.',
@@ -34,7 +36,7 @@ return [
         'why_legal' => 'Voor onze administratie: de Nederlandse belastingwet verplicht ons bestel- en betaalgegevens te bewaren (artikel 6 lid 1 sub c AVG).',
         'why_interest' => 'Om je vragen te beantwoorden, de winkel te beveiligen en misbruik te voorkomen: ons gerechtvaardigd belang (artikel 6 lid 1 sub f AVG).',
         'why_cart_reminders' => 'Heb je een account en laat je artikelen in je winkelwagen liggen, dan kunnen we je hooguit twee herinneringen over die winkelwagen mailen (ons gerechtvaardigd belang, artikel 6 lid 1 sub f AVG). Elke herinnering heeft een link om ze te stoppen, en je kunt ze in je profiel uitzetten.',
-        'why_not' => 'We sturen geen nieuwsbrieven of reclame, gebruiken geen analyse- of trackingdiensten, maken geen profielen, nemen geen geautomatiseerde besluiten over je en verkopen je gegevens nooit.',
+        'why_not' => 'We sturen alleen een nieuwsbrief als je je daarvoor aanmeldt en bevestigt, gebruiken geen analyse- of trackingdiensten, maken geen profielen, nemen geen geautomatiseerde besluiten over je en verkopen je gegevens nooit.',
 
         'share_title' => '4. Wie je gegevens ontvangt',
         'share_intro' => 'We delen gegevens alleen met bedrijven die ons helpen de winkel te laten draaien, en alleen wat zij nodig hebben. Dienstverleners die gegevens namens ons verwerken, mogen ze alleen daarvoor gebruiken.',
@@ -55,6 +57,7 @@ return [
         'keep_account' => 'Accountgegevens: tot je je account verwijdert. Dan worden je accountgegevens verwijderd; je bestellingen bewaren we de wettelijke termijn, zonder koppeling aan een account.',
         'keep_contact' => 'Contactberichten: zolang nodig is om je vraag af te handelen.',
         'keep_stock' => 'Verzoeken om bericht als een product terug is: verwijderd 30 dagen nadat we de e-mail stuurden, of na 180 dagen als het artikel niet terugkwam.',
+        'keep_newsletter' => 'Nieuwsbrief: tot je je afmeldt; verwijderd 30 dagen na afmelden (onbevestigde aanmeldingen na 30 dagen).',
         'keep_logs' => 'Serverlogs: korte tijd, bewaard door onze hostingpartij.',
 
         'security_title' => '6. Beveiliging',

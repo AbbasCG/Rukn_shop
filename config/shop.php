@@ -95,6 +95,12 @@ return [
         'max_age_days' => 14,
     ],
 
+    // Newsletter: sent in batches from the scheduler, at most this many
+    // emails per hour (shared hosting mail servers limit sending).
+    'newsletter' => [
+        'per_hour' => max(1, (int) env('SHOP_NEWSLETTER_PER_HOUR', 100)),
+    ],
+
     'returns' => [
         // Days after delivery in which a customer may return an order.
         // Dutch/EU law requires at least 14 for online purchases.
