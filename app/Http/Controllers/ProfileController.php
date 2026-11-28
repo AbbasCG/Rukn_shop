@@ -61,6 +61,9 @@ class ProfileController extends Controller
 
         $user->save();
 
+        // The newsletter checkbox (and a changed email address) count at once.
+        \App\Support\Newsletters::syncFromAccount($user);
+
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
@@ -77,6 +80,8 @@ class ProfileController extends Controller
 
         Auth::logout();
 
+        // Account deleted: its newsletter subscription goes too.
+        \App\Models\NewsletterSubscriber::where('user_id', $user->id)->orWhere('email', strtolower($user->email))->delete();
         $user->delete();
 
         $request->session()->invalidate();

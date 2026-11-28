@@ -131,6 +131,15 @@ Route::prefix('{locale}')
             ->middleware('throttle:30,1')->name('feeds.products');
         Route::get('/search/suggest', [ProductController::class, 'suggest'])->middleware('throttle:60,1')->name('search.suggest');
         Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
+        // Newsletter: sign-up (footer), confirmation, unsubscribe.
+        Route::post('/newsletter', [\App\Http\Controllers\NewsletterController::class, 'subscribe'])->middleware('throttle:5,1')->name('newsletter.subscribe');
+        Route::get('/newsletter/confirm/{token}', [\App\Http\Controllers\NewsletterController::class, 'confirm'])
+            ->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:20,1')->name('newsletter.confirm');
+        Route::get('/newsletter/unsubscribe/{token}', [\App\Http\Controllers\NewsletterController::class, 'showUnsubscribe'])
+            ->where('token', '[A-Za-z0-9]{40}')->name('newsletter.unsubscribe');
+        Route::post('/newsletter/unsubscribe/{token}', [\App\Http\Controllers\NewsletterController::class, 'unsubscribe'])
+            ->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:20,1');
+
         // Stop cart reminder emails (signed link from the email, no login).
         Route::get('/cart-reminders/unsubscribe/{user}', [\App\Http\Controllers\CartReminderController::class, 'show'])
             ->whereNumber('user')->middleware('signed')->name('cart-reminders.unsubscribe');
@@ -183,6 +192,12 @@ Route::prefix('{locale}')
             // Abaya size guide (shown on product pages).
             Route::get('/size-guide', [\App\Http\Controllers\Admin\SizeGuideController::class, 'edit'])->name('size-guide.edit');
             Route::put('/size-guide', [\App\Http\Controllers\Admin\SizeGuideController::class, 'update'])->name('size-guide.update');
+
+            // Newsletter.
+            Route::get('/newsletters/subscribers.csv', [\App\Http\Controllers\Admin\NewsletterController::class, 'export'])->name('newsletters.export');
+            Route::post('/newsletters/{newsletter}/test', [\App\Http\Controllers\Admin\NewsletterController::class, 'test'])->whereNumber('newsletter')->middleware('throttle:10,1')->name('newsletters.test');
+            Route::post('/newsletters/{newsletter}/send', [\App\Http\Controllers\Admin\NewsletterController::class, 'send'])->whereNumber('newsletter')->name('newsletters.send');
+            Route::resource('newsletters', \App\Http\Controllers\Admin\NewsletterController::class)->except(['show']);
 
             // Where to find the product feeds and how to connect them.
             Route::view('/feeds', 'admin.feeds.index')->name('feeds.index');
