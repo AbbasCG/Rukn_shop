@@ -17,11 +17,17 @@
             <h1 class="text-3xl font-bold text-primary-dark">{{ __('admin.products.index.title') }}</h1>
             <p class="text-sm text-primary-dark/60 mt-1">{{ __('admin.products.index.subtitle') }}</p>
         </div>
-        <a 
-            href="{{ r('admin.products.create') }}"
-            class="inline-flex items-center px-4 py-2 rounded-lg bg-primary-dark text-white text-sm font-semibold hover:bg-primary-dark/90 transition-all duration-300">
-            + {{ __('admin.products.actions.add_new') }}
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ r('admin.products-excel.index') }}"
+               class="inline-flex items-center px-4 py-2 rounded-lg border border-primary-gray bg-white text-primary-dark text-sm font-semibold hover:bg-primary-gray transition-all duration-300">
+                {{ __('product_import.button') }}
+            </a>
+            <a 
+                href="{{ r('admin.products.create') }}"
+                class="inline-flex items-center px-4 py-2 rounded-lg bg-primary-dark text-white text-sm font-semibold hover:bg-primary-dark/90 transition-all duration-300">
+                + {{ __('admin.products.actions.add_new') }}
+            </a>
+        </div>
     </div>
 
     <!-- Search & Filter Toolbar -->
