@@ -30,6 +30,7 @@
                 ['label' => __('feeds.admin.title'), 'route' => 'admin.feeds.index', 'icon' => 'tag'],
                 ['label' => __('admin.sidebar.items.messages'), 'route' => 'admin.messages.index', 'icon' => 'envelope', 'badge' => \App\Models\ContactMessage::unread()->count()],
                 ['label' => __('coupons.admin.title'), 'route' => 'admin.coupons.index', 'icon' => 'tag'],
+                ['label' => __('newsletter.admin.title'), 'route' => 'admin.newsletters.index', 'icon' => 'envelope'],
                 ['label' => __('reviews.admin.title'), 'route' => 'admin.reviews.index', 'icon' => 'star', 'badge' => \App\Models\Review::pending()->count()],
                 ['label' => __('admin.sidebar.items.users'), 'route' => 'admin.users.index', 'icon' => 'users'],
             ];

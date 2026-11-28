@@ -22,6 +22,8 @@ return [
         'what_review' => 'The rating, your review and the name you choose; they are shown in the shop once approved, never your email address or order. The review stays linked to your order so we know it comes from a real buyer. You can ask us to remove your review at any time.',
         'what_stock_title' => 'When you ask to be told a product is back',
         'what_stock' => 'Your email address, the product (and size/colour) and the language of the page. We use it only to send you one email when the item is back in stock; you asked for it (consent, article 6(1)(a) GDPR). You can withdraw it at any time by emailing us.',
+        'what_newsletter_title' => 'When you sign up for the newsletter',
+        'what_newsletter' => 'Your email address, the language and when you confirmed. We send the newsletter only after you confirm by email (your consent, article 6(1)(a) GDPR). Every newsletter has an unsubscribe link; you can also unsubscribe in your profile.',
         'what_payment_title' => 'Payment',
         'what_payment_online' => 'We never see or store your card or bank details. Online payments are handled by our payment provider Mollie; we only receive the payment status and a payment reference.',
         'what_payment_cod' => 'You pay on delivery. We do not receive or store any card or bank details.',
@@ -34,7 +36,7 @@ return [
         'why_legal' => 'To keep our accounts: Dutch tax law requires us to keep order and payment records (article 6(1)(c) GDPR).',
         'why_interest' => 'To answer your questions, to keep the shop secure and to prevent misuse: our legitimate interest (article 6(1)(f) GDPR).',
         'why_cart_reminders' => 'If you have an account and leave items in your cart, we may email you up to two reminders about that cart (our legitimate interest, article 6(1)(f) GDPR). Every reminder has a link to stop them, and you can turn them off in your profile.',
-        'why_not' => 'We do not send newsletters or advertising, do not use analytics or tracking, do not build profiles, do not make automated decisions about you and never sell your data.',
+        'why_not' => 'We only send a newsletter if you sign up for it and confirm, do not use analytics or tracking, do not build profiles, do not make automated decisions about you and never sell your data.',
 
         'share_title' => '4. Who receives your data',
         'share_intro' => 'We only share data with companies that help us run the shop, and only what they need. Service providers that process data on our behalf may only use it for that purpose.',
@@ -55,6 +57,7 @@ return [
         'keep_account' => 'Account data: until you delete your account. If you delete it, your account details are removed; your orders are kept for the legal period, without being linked to an account.',
         'keep_contact' => 'Contact messages: as long as needed to handle your question.',
         'keep_stock' => 'Requests to be told a product is back: deleted 30 days after we sent the email, or after 180 days if the item did not come back.',
+        'keep_newsletter' => 'Newsletter: until you unsubscribe; deleted 30 days after unsubscribing (unconfirmed sign-ups after 30 days).',
         'keep_logs' => 'Server logs: for a short period, kept by our hosting provider.',
 
         'security_title' => '6. Security',

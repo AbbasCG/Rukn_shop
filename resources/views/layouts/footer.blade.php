@@ -60,6 +60,25 @@
                 @endif
             </div>
 
+            <!-- Newsletter sign-up (double opt-in: a confirmation email follows) -->
+            <div class="mb-12 rounded-2xl bg-primary-light/5 p-6 md:flex md:items-center md:justify-between md:gap-8">
+                <div class="text-start">
+                    <h4 class="font-semibold text-primary-light">{{ __('newsletter.footer.title') }}</h4>
+                    <p class="mt-1 text-sm text-primary-light/70">{{ __('newsletter.footer.text') }}</p>
+                </div>
+                <form method="POST" action="{{ r('newsletter.subscribe') }}" class="mt-4 md:mt-0 flex w-full md:max-w-md gap-2">
+                    @csrf
+                    <label for="newsletter-email" class="sr-only">{{ __('newsletter.footer.placeholder') }}</label>
+                    <input id="newsletter-email" type="email" name="email" required maxlength="255" autocomplete="email" dir="ltr"
+                           value="{{ auth()->user()?->email }}" placeholder="{{ __('newsletter.footer.placeholder') }}"
+                           class="min-w-0 flex-1 rounded-xl border-0 bg-primary-light/10 px-4 py-2.5 text-sm text-primary-light placeholder-primary-light/50 focus:ring-2 focus:ring-primary-light/40">
+                    {{-- Honeypot: hidden from people, filled in by bots --}}
+                    <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+                    <button type="submit" class="rounded-xl bg-primary-light px-5 py-2.5 text-sm font-semibold text-primary-dark hover:bg-primary-light/90">{{ __('newsletter.footer.button') }}</button>
+                </form>
+            </div>
+            @error('email', 'newsletter')<p class="-mt-10 mb-8 text-sm text-red-300">{{ $message }}</p>@enderror
+
             <!-- Bottom Section -->
             <div class="border-t border-primary-light/20 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-primary-light/70">
                 <p>{{ __('footer.copyright', ['year' => date('Y')]) }}</p>
