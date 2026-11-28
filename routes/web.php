@@ -159,6 +159,14 @@ Route::prefix('{locale}')
             Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
             // Product Management
+            // Products in Excel: download, edit, upload, check, apply.
+            Route::get('/products-excel', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'index'])->name('products-excel.index');
+            Route::get('/products-excel/download', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'export'])->name('products-excel.export');
+            Route::post('/products-excel', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'upload'])->middleware('throttle:10,1')->name('products-excel.upload');
+            Route::get('/products-excel/preview', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'preview'])->name('products-excel.preview');
+            Route::post('/products-excel/apply', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'apply'])->name('products-excel.apply');
+            Route::post('/products-excel/cancel', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'cancel'])->name('products-excel.cancel');
+
             Route::resource('products', AdminProductController::class);
 
             // Category Management
