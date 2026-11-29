@@ -39,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'isAdmin' => \App\Http\Middleware\IsAdmin::class,
+            'adminSection' => \App\Http\Middleware\AdminSection::class,
             'locale.validate' => \App\Http\Middleware\ValidateLocale::class,
         ]);
     })

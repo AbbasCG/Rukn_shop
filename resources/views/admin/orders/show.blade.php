@@ -250,7 +250,9 @@
         </aside>
     </div>
 
-    @include('admin.orders.partials.returns', ['order' => $order])
+    @if (auth()->user()->canManage('returns'))
+        @include('admin.orders.partials.returns', ['order' => $order])
+    @endif
 
     @if($order->notes)
         <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">

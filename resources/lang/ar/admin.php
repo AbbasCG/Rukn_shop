@@ -435,8 +435,8 @@ return [
         'stats' => [
             'total' => 'إجمالي المستخدمين',
             'active_accounts' => 'الحسابات النشطة',
-            'admin' => 'المشرفون',
-            'admin_accounts' => 'حسابات المشرفين',
+            'admin' => 'فريق العمل',
+            'admin_accounts' => 'المالكون والموظفون',
             'regular' => 'المستخدمون العاديون',
             'customer_accounts' => 'حسابات العملاء',
         ],

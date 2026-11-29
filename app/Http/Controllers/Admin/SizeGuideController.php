@@ -41,6 +41,7 @@ class SizeGuideController extends Controller
                 ]);
             }
         });
+        \App\Support\ActivityLog::note('updated', 'size_guide');
 
         return redirect()->route('admin.size-guide.edit')->with('success', __('size_guide.admin.saved'));
     }
