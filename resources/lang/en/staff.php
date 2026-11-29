@@ -32,7 +32,7 @@ return [
         'newsletter' => 'Newsletter',
         'newsletter_help' => 'Write and send newsletters, export subscribers.',
         'reports' => 'Reports and revenue',
-        'reports_help' => 'Sales reports and revenue on the dashboard.',
+        'reports_help' => 'Sales reports, visitor statistics and revenue on the dashboard.',
     ],
 
     'activity' => [

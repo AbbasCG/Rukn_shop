@@ -170,6 +170,8 @@ class CheckoutController extends Controller
             return back()->with('error', __('checkout.flash.failed'));
         }
 
+        \App\Support\VisitTracker::event($request, 'order');   // anonymous statistics
+
         if ($order->payment_method === 'mollie') {
             return $this->startOnlinePayment($order, $userId);
         }

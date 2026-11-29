@@ -37,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
             return route('login', ['locale' => $locale]);
         });
 
+        // Anonymous visitor statistics (no cookies): counted after the response.
+        $middleware->web(append: [\App\Http\Middleware\TrackVisit::class]);
+
         $middleware->alias([
             'isAdmin' => \App\Http\Middleware\IsAdmin::class,
             'adminSection' => \App\Http\Middleware\AdminSection::class,

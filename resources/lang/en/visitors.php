@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Visitors',
+    'subtitle' => 'Anonymous visitor statistics: no cookies, no IP addresses stored.',
+    'tiles' => [
+        'visitors' => 'Visitors',
+        'views' => 'Page views',
+        'conversion' => 'Conversion rate',
+    ],
+    'chart_daily' => 'Visitors per day',
+    'chart_monthly' => 'Visitors per month',
+    'empty' => 'No visitors counted in this period yet.',
+    'no_comparison' => 'No visitors in the previous period to compare with',
+    'nothing' => 'Nothing yet.',
+    'visitors_count' => '{1} :count visitor|[0,*] :count visitors',
+    'views_count' => '{1} :count page view|[0,*] :count page views',
+    'funnel' => [
+        'title' => 'From visit to order',
+        'help' => 'How many visitors reached each step. One visitor counts once per day.',
+        'visitors' => 'Visited the shop',
+        'product' => 'Looked at a product',
+        'cart' => 'Added something to the cart',
+        'checkout' => 'Opened the checkout',
+        'order' => 'Placed an order',
+    ],
+    'sources' => 'Where visitors came from',
+    'sources_help' => 'From the link they clicked, or the utm_source in your own links.',
+    'campaigns' => 'Campaigns',
+    'campaigns_help' => 'Add ?utm_campaign=name to the links in your posts and ads to see them here.',
+    'products' => 'Most viewed products',
+    'pages' => 'Most visited pages',
+    'devices' => 'Devices',
+    'languages' => 'Shop language',
+    'countries' => 'Countries (approximate)',
+    'no_geoip' => 'Countries appear once the free country database has been downloaded: php artisan visitors:update-geoip (runs monthly by itself).',
+    'privacy_note' => 'A visitor is recognised for one day only, with a code that cannot be traced back to a person. Visitors are not followed across days or other websites. The owner and staff are not counted.',
+    'values' => [
+        'source' => [
+            'direct' => 'Direct or unknown',
+            'Other search engine' => 'Other search engine',
+            'Newsletter' => 'Newsletter',
+        ],
+        'device' => [
+            'mobile' => 'Mobile',
+            'tablet' => 'Tablet',
+            'desktop' => 'Computer',
+        ],
+        'locale' => [
+            'nl' => 'Dutch',
+            'en' => 'English',
+            'ar' => 'Arabic',
+        ],
+    ],
+];
