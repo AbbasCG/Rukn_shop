@@ -435,8 +435,8 @@ return [
         'stats' => [
             'total' => 'Total Users',
             'active_accounts' => 'Active accounts',
-            'admin' => 'Administrators',
-            'admin_accounts' => 'Admin accounts',
+            'admin' => 'Team',
+            'admin_accounts' => 'Owners and staff',
             'regular' => 'Regular Users',
             'customer_accounts' => 'Customer accounts',
         ],

@@ -52,7 +52,7 @@ class TwoFactorChallengeController extends Controller
         Auth::guard('web')->login($user, (bool) ($pending['remember'] ?? false));
         $request->session()->regenerate();
 
-        return $user->isAdmin()
+        return $user->canAccessAdmin()
             ? redirect()->route('admin.dashboard')
             : redirect()->intended(route('home'));
     }

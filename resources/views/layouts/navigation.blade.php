@@ -25,7 +25,7 @@
                     @endif
 
                     @auth
-                    @if(auth()->user()->isAdmin())
+                    @if(auth()->user()->canAccessAdmin())
                     <x-nav-link :href="r('admin.dashboard')" :active="request()->routeIs('admin.*')">{{ __('home.nav_admin') }}</x-nav-link>
                     @endif
                     @endauth
@@ -132,7 +132,7 @@
                 @auth
                 @php
                 $user = Auth::user();
-                $initial = strtoupper(substr($user->name ?? 'U', 0, 1));
+                $initial = mb_strtoupper(mb_substr($user->name ?? 'U', 0, 1));
                 @endphp
                 <div class="relative" x-data="{ openProfile: false }">
                     <button @click="openProfile = !openProfile" @keydown.escape.window="openProfile = false" class="flex items-center gap-2 px-2 py-1 rounded-lg border border-primary-gray text-primary-dark bg-white hover:bg-primary-dark hover:text-white hover:border-primary-dark transition-all duration-300 transform hover:scale-105 hover:shadow-md group">
@@ -157,7 +157,7 @@
                         @if(Route::has('orders.index') && !$user->isAdmin())
                         <a href="{{ r('orders.index') }}" class="block px-4 py-2 text-sm text-primary-dark hover:bg-primary-dark hover:text-white transition-all duration-200">{{ __('home.nav_orders') }}</a>
                         @endif
-                        @if($user->isAdmin())
+                        @if($user->canAccessAdmin())
                         <div class="border-t border-primary-gray my-1"></div>
                         <a href="{{ r('admin.dashboard') }}" class="block px-4 py-2 text-sm text-primary-dark hover:bg-primary-dark hover:text-white transition-all duration-200">{{ __('home.nav_admin') }}</a>
                         @endif
@@ -245,7 +245,7 @@
                 @auth
                 @php
                 $user = Auth::user();
-                $initial = strtoupper(substr($user->name ?? 'U', 0, 1));
+                $initial = mb_strtoupper(mb_substr($user->name ?? 'U', 0, 1));
                 @endphp
                 <div class="relative" x-data="{ openProfile: false }">
                     <button @click="openProfile = !openProfile" @keydown.escape.window="openProfile = false" class="w-10 h-10 flex items-center justify-center rounded-xl border border-primary-gray text-primary-dark hover:bg-black/5 active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 transition-all duration-200 overflow-hidden bg-white">
@@ -261,7 +261,7 @@
                         @if(Route::has('orders.index') && !$user->isAdmin())
                         <a href="{{ r('orders.index') }}" class="block px-4 py-2 text-sm text-primary-dark hover:bg-primary-dark hover:text-white transition-all duration-200">{{ __('home.nav_orders') }}</a>
                         @endif
-                        @if($user->isAdmin())
+                        @if($user->canAccessAdmin())
                         <div class="border-t border-primary-gray my-1"></div>
                         <a href="{{ r('admin.dashboard') }}" class="block px-4 py-2 text-sm text-primary-dark hover:bg-primary-dark hover:text-white transition-all duration-200">{{ __('home.nav_admin') }}</a>
                         @endif

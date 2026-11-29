@@ -17,7 +17,7 @@ class TwoFactorSettingsController extends Controller
     public function start(Request $request): RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user->isAdmin(), 403);
+        abort_unless($user->canAccessAdmin(), 403);
 
         if ($user->usesTwoFactor()) {
             return $this->backToSection();
@@ -45,7 +45,7 @@ class TwoFactorSettingsController extends Controller
     public function confirm(Request $request): RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user->isAdmin(), 403);
+        abort_unless($user->canAccessAdmin(), 403);
         $request->validateWithBag('twoFactor', ['code' => 'required|string|max:20']);
 
         $pending = TwoFactor::pending('enable');
@@ -74,7 +74,7 @@ class TwoFactorSettingsController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user->isAdmin(), 403);
+        abort_unless($user->canAccessAdmin(), 403);
         $request->validateWithBag('twoFactor', ['password' => ['required', 'current_password']]);
 
         $user->forceFill(['two_factor_enabled_at' => null])->save();

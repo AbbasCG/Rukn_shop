@@ -67,18 +67,7 @@
         </div>
 
         <!-- Role -->
-        <div>
-            <label for="role" class="block text-sm font-medium text-primary-dark mb-2">{{ __('admin.users.form.role') }}</label>
-            <select 
-                id="role"
-                name="role" 
-                required
-                class="w-full px-4 py-3 rounded-lg border border-primary-gray bg-white text-primary-dark transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:border-primary-dark hover:border-primary-dark/50">
-                <option value="user" @selected(old('role', 'user') === 'user')>{{ __('admin.users.roles.user') }}</option>
-                <option value="admin" @selected(old('role') === 'admin')>{{ __('admin.users.roles.admin') }}</option>
-            </select>
-            @error('role')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
-        </div>
+        @include('admin.users.partials.role', ['user' => null])
 
         <!-- Action Buttons -->
         <div class="flex gap-3 pt-4">

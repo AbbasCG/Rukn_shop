@@ -20,20 +20,24 @@
         </div>
 
         @php
-            $links = [
+            $me = auth()->user();
+            // 'can' is the section (User::PERMISSIONS) or 'owner'; badges are only counted when shown.
+            $links = collect([
                 ['label' => __('admin.sidebar.items.dashboard'), 'route' => 'admin.dashboard', 'icon' => 'home'],
-                ['label' => __('admin.sidebar.items.products'), 'route' => 'admin.products.index', 'icon' => 'archive-box'],
-                ['label' => __('admin.sidebar.items.categories'), 'route' => 'admin.categories.index', 'icon' => 'tag'],
-                ['label' => __('size_guide.admin.title'), 'route' => 'admin.size-guide.edit', 'icon' => 'ruler'],
-                ['label' => __('admin.sidebar.items.orders'), 'route' => 'admin.orders.index', 'icon' => 'shopping-bag'],
-                ['label' => __('admin.sidebar.items.reports'), 'route' => 'admin.reports.index', 'icon' => 'chart-bar'],
-                ['label' => __('feeds.admin.title'), 'route' => 'admin.feeds.index', 'icon' => 'tag'],
-                ['label' => __('admin.sidebar.items.messages'), 'route' => 'admin.messages.index', 'icon' => 'envelope', 'badge' => \App\Models\ContactMessage::unread()->count()],
-                ['label' => __('coupons.admin.title'), 'route' => 'admin.coupons.index', 'icon' => 'tag'],
-                ['label' => __('newsletter.admin.title'), 'route' => 'admin.newsletters.index', 'icon' => 'envelope'],
-                ['label' => __('reviews.admin.title'), 'route' => 'admin.reviews.index', 'icon' => 'star', 'badge' => \App\Models\Review::pending()->count()],
-                ['label' => __('admin.sidebar.items.users'), 'route' => 'admin.users.index', 'icon' => 'users'],
-            ];
+                ['label' => __('admin.sidebar.items.products'), 'route' => 'admin.products.index', 'icon' => 'archive-box', 'can' => 'products'],
+                ['label' => __('admin.sidebar.items.categories'), 'route' => 'admin.categories.index', 'icon' => 'tag', 'can' => 'products'],
+                ['label' => __('size_guide.admin.title'), 'route' => 'admin.size-guide.edit', 'icon' => 'ruler', 'can' => 'products'],
+                ['label' => __('admin.sidebar.items.orders'), 'route' => 'admin.orders.index', 'icon' => 'shopping-bag', 'can' => 'orders'],
+                ['label' => __('admin.sidebar.items.reports'), 'route' => 'admin.reports.index', 'icon' => 'chart-bar', 'can' => 'reports'],
+                ['label' => __('feeds.admin.title'), 'route' => 'admin.feeds.index', 'icon' => 'tag', 'can' => 'products'],
+                ['label' => __('admin.sidebar.items.messages'), 'route' => 'admin.messages.index', 'icon' => 'envelope', 'can' => 'messages', 'badge' => fn () => \App\Models\ContactMessage::unread()->count()],
+                ['label' => __('coupons.admin.title'), 'route' => 'admin.coupons.index', 'icon' => 'tag', 'can' => 'coupons'],
+                ['label' => __('newsletter.admin.title'), 'route' => 'admin.newsletters.index', 'icon' => 'envelope', 'can' => 'newsletter'],
+                ['label' => __('reviews.admin.title'), 'route' => 'admin.reviews.index', 'icon' => 'star', 'can' => 'reviews', 'badge' => fn () => \App\Models\Review::pending()->count()],
+                ['label' => __('admin.sidebar.items.users'), 'route' => 'admin.users.index', 'icon' => 'users', 'can' => 'owner'],
+                ['label' => __('staff.activity.title'), 'route' => 'admin.activity.index', 'icon' => 'cog', 'can' => 'owner'],
+            ])->filter(fn ($item) => !isset($item['can']) || ($item['can'] === 'owner' ? $me->isAdmin() : $me->canManage($item['can'])))
+              ->map(fn ($item) => ['badge' => isset($item['badge']) ? ($item['badge'])() : null] + $item);
         @endphp
         @foreach($links as $item)
             @php
@@ -77,7 +81,7 @@
         <div class="px-3 py-2 flex items-center gap-3">
             @php
                 $sidebarUser = auth()->user();
-                $sidebarInitial = strtoupper(substr($sidebarUser->name ?? 'U', 0, 1));
+                $sidebarInitial = mb_strtoupper(mb_substr($sidebarUser->name ?? 'U', 0, 1));
             @endphp
             <div class="h-10 w-10 rounded-full overflow-hidden border border-neutral-200 flex items-center justify-center bg-primary-dark text-white text-sm font-semibold">
                 @if($sidebarUser->avatar ?? false)

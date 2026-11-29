@@ -35,6 +35,7 @@ class User extends Authenticatable
         'newsletter_opt_in',
         'cart_reminders',
         'role',
+        'permissions',
     ];
 
     /**
@@ -62,6 +63,7 @@ class User extends Authenticatable
             'cart_reminder_for' => 'datetime',
             'cart_reminders_sent' => 'integer',
             'two_factor_enabled_at' => 'datetime',
+            'permissions' => 'array',
         ];
     }
 
@@ -80,22 +82,46 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    /** The admin sections a staff member can be given, in menu order. */
+    public const PERMISSIONS = ['orders', 'returns', 'products', 'reviews', 'messages', 'coupons', 'newsletter', 'reports'];
+
     /**
-     * Check if the user has admin role.
-     *
-     * @return bool
+     * The owner: everything in the admin panel, including users, staff,
+     * background emails and the activity log.
      */
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
     }
 
+    public function isStaff(): bool
+    {
+        return $this->role === 'staff';
+    }
+
+    /** Owner or staff: may open the admin panel at all. */
+    public function canAccessAdmin(): bool
+    {
+        return $this->isAdmin() || $this->isStaff();
+    }
+
+    /** May use one admin section (see PERMISSIONS); the owner may use all. */
+    public function canManage(string $section): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return $this->isStaff() && in_array($section, $this->permissions ?? [], true);
+    }
+
     /**
-     * Two-step verification (a code by email at login) is for admins only.
+     * Two-step verification (a code by email at login) is for the admin
+     * panel only: the owner and staff.
      */
     public function usesTwoFactor(): bool
     {
-        return $this->isAdmin() && $this->two_factor_enabled_at !== null;
+        return $this->canAccessAdmin() && $this->two_factor_enabled_at !== null;
     }
 
     /**
