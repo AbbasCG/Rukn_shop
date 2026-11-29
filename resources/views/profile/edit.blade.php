@@ -22,7 +22,7 @@
                             @if($user->avatar)
                             <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="w-full h-full object-cover">
                             @else
-                            <span>{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+                            <span>{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                             @endif
                         </div>
                         <div class="space-y-2">
@@ -184,7 +184,7 @@
             </div>
         </div>
 
-        @if ($user->isAdmin())
+        @if ($user->canAccessAdmin())
             @php($twoFactorPending = \App\Support\TwoFactor::pending('enable'))
             <div id="two-factor" class="max-w-5xl mx-auto mt-6 bg-white rounded-2xl shadow p-6 space-y-4 scroll-mt-28">
                 <div class="flex flex-wrap items-start justify-between gap-3">

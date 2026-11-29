@@ -154,64 +154,75 @@ Route::prefix('{locale}')
             ->middleware('throttle:5,1')->name('products.notify');
         Route::get('/categories/{category:slug}', [CategoryController::class, 'publicShow'])->name('categories.show');
 
-        // Admin-only CRUD routes
+        // Admin panel: the owner and staff. Each group is one section that
+        // staff can be given (User::PERMISSIONS); "owner" is the owner only.
         Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(function () {
             Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-            // Product Management
-            // Products in Excel: download, edit, upload, check, apply.
-            Route::get('/products-excel', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'index'])->name('products-excel.index');
-            Route::get('/products-excel/download', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'export'])->name('products-excel.export');
-            Route::post('/products-excel', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'upload'])->middleware('throttle:10,1')->name('products-excel.upload');
-            Route::get('/products-excel/preview', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'preview'])->name('products-excel.preview');
-            Route::post('/products-excel/apply', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'apply'])->name('products-excel.apply');
-            Route::post('/products-excel/cancel', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'cancel'])->name('products-excel.cancel');
+            Route::middleware('adminSection:products')->group(function () {
+                // Products in Excel: download, edit, upload, check, apply.
+                Route::get('/products-excel', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'index'])->name('products-excel.index');
+                Route::get('/products-excel/download', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'export'])->name('products-excel.export');
+                Route::post('/products-excel', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'upload'])->middleware('throttle:10,1')->name('products-excel.upload');
+                Route::get('/products-excel/preview', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'preview'])->name('products-excel.preview');
+                Route::post('/products-excel/apply', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'apply'])->name('products-excel.apply');
+                Route::post('/products-excel/cancel', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'cancel'])->name('products-excel.cancel');
 
-            Route::resource('products', AdminProductController::class);
+                Route::resource('products', AdminProductController::class);
+                Route::resource('categories', AdminCategoryController::class);
 
-            // Category Management
-            Route::resource('categories', AdminCategoryController::class);
+                // Abaya size guide (shown on product pages).
+                Route::get('/size-guide', [\App\Http\Controllers\Admin\SizeGuideController::class, 'edit'])->name('size-guide.edit');
+                Route::put('/size-guide', [\App\Http\Controllers\Admin\SizeGuideController::class, 'update'])->name('size-guide.update');
 
-            // Order Management
-            Route::get('/orders/export', [\App\Http\Controllers\Admin\OrderExportController::class, 'download'])->name('orders.export');
-            Route::resource('orders', AdminOrderController::class)->only(['index', 'show', 'update']);
-            Route::get('/orders/{order}/invoice', [\App\Http\Controllers\InvoiceController::class, 'admin'])->whereNumber('order')->name('orders.invoice');
-            // Returns and credit notes.
-            Route::post('/orders/{order}/returns', [\App\Http\Controllers\Admin\OrderReturnController::class, 'store'])->whereNumber('order')->name('orders.returns.store');
-            Route::post('/returns/{return}/refunded', [\App\Http\Controllers\Admin\OrderReturnController::class, 'refunded'])->whereNumber('return')->name('returns.refunded');
-            Route::get('/returns/{return}/credit-note', [\App\Http\Controllers\Admin\OrderReturnController::class, 'pdf'])->whereNumber('return')->name('returns.credit-note');
+                // Where to find the product feeds and how to connect them.
+                Route::view('/feeds', 'admin.feeds.index')->name('feeds.index');
+            });
 
-            // User Management
-            Route::resource('users', AdminUserController::class);
+            Route::middleware('adminSection:orders')->group(function () {
+                Route::get('/orders/export', [\App\Http\Controllers\Admin\OrderExportController::class, 'download'])->name('orders.export');
+                Route::resource('orders', AdminOrderController::class)->only(['index', 'show', 'update']);
+                Route::get('/orders/{order}/invoice', [\App\Http\Controllers\InvoiceController::class, 'admin'])->whereNumber('order')->name('orders.invoice');
+            });
+
+            // Returns and credit notes (shown on the order page).
+            Route::middleware(['adminSection:orders', 'adminSection:returns'])->group(function () {
+                Route::post('/orders/{order}/returns', [\App\Http\Controllers\Admin\OrderReturnController::class, 'store'])->whereNumber('order')->name('orders.returns.store');
+                Route::post('/returns/{return}/refunded', [\App\Http\Controllers\Admin\OrderReturnController::class, 'refunded'])->whereNumber('return')->name('returns.refunded');
+                Route::get('/returns/{return}/credit-note', [\App\Http\Controllers\Admin\OrderReturnController::class, 'pdf'])->whereNumber('return')->name('returns.credit-note');
+            });
 
             // Contact form messages
-            Route::resource('messages', AdminContactMessageController::class)->only(['index', 'update', 'destroy']);
+            Route::resource('messages', AdminContactMessageController::class)->only(['index', 'update', 'destroy'])->middleware('adminSection:messages');
 
             // Discount codes
-            Route::resource('coupons', \App\Http\Controllers\Admin\CouponController::class)->except(['show', 'create']);
+            Route::resource('coupons', \App\Http\Controllers\Admin\CouponController::class)->except(['show', 'create'])->middleware('adminSection:coupons');
 
             // Review moderation
-            Route::resource('reviews', \App\Http\Controllers\Admin\ReviewController::class)->only(['index', 'update', 'destroy']);
-
-            // Emails that failed in the background
-            Route::post('/mail-queue/retry', [\App\Http\Controllers\Admin\MailQueueController::class, 'retry'])->name('mail-queue.retry');
-            Route::post('/mail-queue/discard', [\App\Http\Controllers\Admin\MailQueueController::class, 'discard'])->name('mail-queue.discard');
-
-            // Abaya size guide (shown on product pages).
-            Route::get('/size-guide', [\App\Http\Controllers\Admin\SizeGuideController::class, 'edit'])->name('size-guide.edit');
-            Route::put('/size-guide', [\App\Http\Controllers\Admin\SizeGuideController::class, 'update'])->name('size-guide.update');
+            Route::resource('reviews', \App\Http\Controllers\Admin\ReviewController::class)->only(['index', 'update', 'destroy'])->middleware('adminSection:reviews');
 
             // Newsletter.
-            Route::get('/newsletters/subscribers.csv', [\App\Http\Controllers\Admin\NewsletterController::class, 'export'])->name('newsletters.export');
-            Route::post('/newsletters/{newsletter}/test', [\App\Http\Controllers\Admin\NewsletterController::class, 'test'])->whereNumber('newsletter')->middleware('throttle:10,1')->name('newsletters.test');
-            Route::post('/newsletters/{newsletter}/send', [\App\Http\Controllers\Admin\NewsletterController::class, 'send'])->whereNumber('newsletter')->name('newsletters.send');
-            Route::resource('newsletters', \App\Http\Controllers\Admin\NewsletterController::class)->except(['show']);
-
-            // Where to find the product feeds and how to connect them.
-            Route::view('/feeds', 'admin.feeds.index')->name('feeds.index');
+            Route::middleware('adminSection:newsletter')->group(function () {
+                Route::get('/newsletters/subscribers.csv', [\App\Http\Controllers\Admin\NewsletterController::class, 'export'])->name('newsletters.export');
+                Route::post('/newsletters/{newsletter}/test', [\App\Http\Controllers\Admin\NewsletterController::class, 'test'])->whereNumber('newsletter')->middleware('throttle:10,1')->name('newsletters.test');
+                Route::post('/newsletters/{newsletter}/send', [\App\Http\Controllers\Admin\NewsletterController::class, 'send'])->whereNumber('newsletter')->name('newsletters.send');
+                Route::resource('newsletters', \App\Http\Controllers\Admin\NewsletterController::class)->except(['show']);
+            });
 
             // Sales reports.
-            Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+            Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->middleware('adminSection:reports')->name('reports.index');
+
+            // The owner only.
+            Route::middleware('adminSection:owner')->group(function () {
+                Route::resource('users', AdminUserController::class);
+
+                // Emails that failed in the background
+                Route::post('/mail-queue/retry', [\App\Http\Controllers\Admin\MailQueueController::class, 'retry'])->name('mail-queue.retry');
+                Route::post('/mail-queue/discard', [\App\Http\Controllers\Admin\MailQueueController::class, 'discard'])->name('mail-queue.discard');
+
+                // Who changed what.
+                Route::get('/activity', [\App\Http\Controllers\Admin\ActivityController::class, 'index'])->name('activity.index');
+            });
 
             // Future modules: settings
         });

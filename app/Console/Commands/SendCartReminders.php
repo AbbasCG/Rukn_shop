@@ -44,7 +44,7 @@ class SendCartReminders extends Command
         User::query()
             ->whereIn('id', $lastChanges->keys())
             ->where('cart_reminders', true)
-            ->where('role', '!=', 'admin')
+            ->where('role', 'customer')
             ->orderBy('id')
             ->each(function (User $user) use ($lastChanges, $first, $second, $oldest, &$sent) {
                 $lastChange = Carbon::parse($lastChanges[$user->id]);

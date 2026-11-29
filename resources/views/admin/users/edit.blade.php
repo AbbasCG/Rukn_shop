@@ -17,37 +17,17 @@
                     <h2 class="text-lg font-semibold text-primary-dark">{{ __('admin.users.edit.sections.overview_title') }}</h2>
                     <p class="text-sm text-primary-dark/60 mt-1">{{ __('admin.users.edit.sections.overview_subtitle') }}</p>
                 </div>
-                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border {{ old('role', $user->role) === 'admin' ? 'bg-primary-dark/10 text-primary-dark border-primary-dark/30' : 'bg-neutral-100 text-neutral-700 border-neutral-300' }}">
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border {{ $user->canAccessAdmin() ? 'bg-primary-dark/10 text-primary-dark border-primary-dark/30' : 'bg-neutral-100 text-neutral-700 border-neutral-300' }}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/>
                     </svg>
-                    {{ old('role', $user->role) === 'admin' ? __('admin.users.roles.administrator') : __('admin.users.roles.standard_user') }}
+                    {{ __('staff.roles.' . $user->role) }}
                 </span>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="space-y-2">
-                    <label for="role" class="text-sm font-medium text-primary-dark flex items-center gap-2">
-                        <svg class="w-4 h-4 text-primary-dark/70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/>
-                        </svg>
-                        {{ __('admin.users.form.role') }}
-                    </label>
-                    <div class="relative">
-                        <select
-                            id="role"
-                            name="role"
-                            required
-                            class="w-full appearance-none px-4 py-3 pe-11 rounded-xl border border-primary-gray bg-white text-primary-dark transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:border-primary-dark hover:border-primary-dark/50"
-                        >
-                            <option value="user" @selected(old('role', $user->role) === 'user')>{{ __('admin.users.roles.user') }}</option>
-                            <option value="admin" @selected(old('role', $user->role) === 'admin')>{{ __('admin.users.roles.admin') }}</option>
-                        </select>
-                        <svg class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 w-5 h-5 text-primary-dark/60" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </div>
-                    @error('role')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+                <div class="space-y-2 lg:col-span-2 lg:order-last">
+                    @include('admin.users.partials.role', ['user' => $user])
                 </div>
 
                 <div class="space-y-2">

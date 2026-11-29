@@ -18,7 +18,7 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:120'],
-            'role' => ['nullable', 'in:admin,customer'],
+            'role' => ['nullable', 'in:admin,staff,customer'],
         ]);
 
         $query = User::query();
@@ -63,7 +63,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'role' => ['required', 'in:admin,user'],
+            ...$this->roleRules(),
         ]);
 
         $user = User::create([
@@ -71,6 +71,7 @@ class UserController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
+            'permissions' => $this->permissions($validated),
         ]);
 
         return redirect()->route('admin.users.index')
@@ -103,12 +104,18 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
             'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
-            'role' => ['required', 'in:admin,user'],
+            ...$this->roleRules(),
         ]);
+
+        // The owner cannot lock themself out of the admin panel.
+        if ($user->is($request->user()) && $validated['role'] !== $user->role) {
+            return back()->withInput()->withErrors(['role' => __('staff.users.own_role')]);
+        }
 
         $user->name = $validated['name'];
         $user->email = $validated['email'];
         $user->role = $validated['role'];
+        $user->permissions = $this->permissions($validated);
 
         // Only update password if provided
         if ($request->filled('password')) {
@@ -119,6 +126,29 @@ class UserController extends Controller
 
         return redirect()->route('admin.users.index')
             ->with('success', __('admin.users.messages.updated'));
+    }
+
+    private function roleRules(): array
+    {
+        return [
+            'role' => ['required', 'in:admin,staff,customer'],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', 'in:' . implode(',', User::PERMISSIONS)],
+        ];
+    }
+
+    /** Staff keep the chosen sections (returns live on the order page); others none. */
+    private function permissions(array $validated): ?array
+    {
+        if ($validated['role'] !== 'staff') {
+            return null;
+        }
+        $chosen = $validated['permissions'] ?? [];
+        if (in_array('returns', $chosen, true)) {
+            $chosen[] = 'orders';
+        }
+
+        return array_values(array_intersect(User::PERMISSIONS, $chosen));
     }
 
     /**

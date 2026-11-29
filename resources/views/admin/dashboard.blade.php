@@ -3,6 +3,7 @@
 @section('content')
 <div class="w-full max-w-7xl mx-auto space-y-6">
 
+@if (auth()->user()->isAdmin())
     {{-- Background email problems: only shown when there is something to do --}}
     @php
         $failedEmails = \App\Support\MailQueue::failedCount();
@@ -31,6 +32,7 @@
         </div>
     @endif
 
+@endif
     <!-- Welcome Section -->
     <div class="bg-white rounded-xl shadow-lg p-6 border-primary-dark border-s-4">
         <div class="flex items-center justify-between">
@@ -80,6 +82,7 @@
             </div>
         </div>
 
+@if (auth()->user()->canManage('orders'))
         <!-- Total Orders Card -->
         <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300">
             <div class="flex items-center justify-between">
@@ -96,6 +99,8 @@
             </div>
         </div>
 
+@endif
+@if (auth()->user()->canManage('reports'))
         <!-- Total Revenue Card -->
         <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300">
             <div class="flex items-center justify-between">
@@ -133,11 +138,13 @@
                 </div>
             </div>
         </div>
+@endif
     </div>
 
     <!-- Main Content Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
+@if (auth()->user()->canManage('reports'))
         <!-- Sales Chart (2 columns) -->
         <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6">
             <div class="mb-6">
@@ -152,6 +159,7 @@
             </div>
         </div>
 
+@endif
         <!-- Quick Actions -->
         <div class="bg-white rounded-xl shadow-lg p-6">
             <div class="mb-6">
@@ -159,32 +167,41 @@
                 <p class="text-sm text-primary-dark/60 mt-1">{{ __('admin.dashboard.quick_actions.subtitle') }}</p>
             </div>
             <div class="space-y-3">
+                @if (auth()->user()->canManage('products'))
                 <a href="{{ r('admin.products.create') }}" class="flex items-center justify-between w-full px-4 py-3 bg-primary-dark text-white font-semibold rounded-lg hover:bg-primary-dark/90 transition-all duration-300">
                     <span>{{ __('admin.dashboard.quick_actions.add_new_product') }}</span>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
                 </a>
+                @endif
+                @if (auth()->user()->canManage('products'))
                 <a href="{{ r('admin.categories.create') }}" class="flex items-center justify-between w-full px-4 py-3 bg-primary-dark text-white font-semibold rounded-lg hover:bg-primary-dark/90 transition-all duration-300">
                     <span>{{ __('admin.dashboard.quick_actions.add_new_category') }}</span>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
                 </a>
+                @endif
+                @if (auth()->user()->isAdmin())
                 <a href="{{ r('admin.users.create') }}" class="flex items-center justify-between w-full px-4 py-3 bg-white border border-primary-dark text-primary-dark font-semibold rounded-lg hover:bg-primary-dark/5 transition-all duration-300">
                     <span>{{ __('admin.dashboard.quick_actions.add_new_user') }}</span>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
                 </a>
+                @endif
+                @if (auth()->user()->canManage('orders'))
                 <a href="{{ r('admin.orders.index') }}" class="flex items-center justify-between w-full px-4 py-3 bg-white border border-primary-dark text-primary-dark font-semibold rounded-lg hover:bg-primary-dark/5 transition-all duration-300">
                     <span>{{ __('admin.dashboard.quick_actions.view_all_orders') }}</span>
                     <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </a>
+                @endif
             </div>
 
+@if (auth()->user()->canManage('products'))
             <!-- Low Stock Alerts -->
             <div class="mt-8">
                 <h3 class="text-lg font-bold text-primary-dark mb-4 flex items-center">
@@ -215,9 +232,11 @@
                     </p>
                     @endif
             </div>
+@endif
         </div>
     </div>
 
+@if (auth()->user()->canManage('orders'))
     <!-- Recent Orders Table -->
     <div class="bg-white rounded-xl shadow-lg p-6">
         <div class="mb-6">
@@ -296,5 +315,6 @@
         @endif
     </div>
 
+@endif
 </div>
 @endsection

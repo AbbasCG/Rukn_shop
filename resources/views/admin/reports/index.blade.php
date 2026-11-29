@@ -51,10 +51,12 @@
             <h1 class="text-3xl font-bold text-primary-dark">{{ __('admin.reports.title') }}</h1>
             <p class="text-sm text-primary-dark/60 mt-1">{{ __('admin.reports.subtitle') }}</p>
         </div>
+        @if (auth()->user()->canManage('orders'))
         <a href="{{ r('admin.orders.export', ['from' => $report->from->toDateString(), 'to' => $report->to->toDateString(), 'status' => 'all']) }}"
            class="inline-flex items-center rounded-lg border border-primary-gray bg-white px-4 py-2 text-sm font-semibold text-primary-dark hover:bg-primary-gray">
             {{ __('admin.reports.export') }}
         </a>
+        @endif
     </div>
 
     {{-- Period: one row of filters above the figures --}}

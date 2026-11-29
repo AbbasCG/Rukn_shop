@@ -83,7 +83,7 @@
 
                     @php
                     $adminUser = auth()->user();
-                    $adminInitial = strtoupper(substr($adminUser->name ?? 'U', 0, 1));
+                    $adminInitial = mb_strtoupper(mb_substr($adminUser->name ?? 'U', 0, 1));
                     @endphp
                     <div class="relative">
                         <button @click="openAdminProfile = !openAdminProfile" @keydown.escape.window="openAdminProfile = false" class="flex items-center gap-2 px-2 py-1 rounded-lg border border-neutral-200 text-primary-800 bg-white hover:bg-neutral-100 transition duration-200">
@@ -95,7 +95,7 @@
                                 @endif
                             </div>
                             <div class="hidden sm:flex flex-col text-start leading-tight">
-                                <span class="text-xs text-neutral-500">Admin</span>
+                                <span class="text-xs text-neutral-500">{{ __('staff.roles.' . $adminUser->role) }}</span>
                                 <span class="text-sm font-semibold text-primary-dark">{{ \Illuminate\Support\Str::of($adminUser->name)->before(' ') }}</span>
                             </div>
                             <svg class="w-4 h-4 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">

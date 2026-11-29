@@ -36,7 +36,7 @@
                         <span class="text-warning text-base" dir="ltr" aria-label="{{ trans_choice('reviews.stars', $review->rating, ['count' => $review->rating]) }}">{{ str_repeat('★', $review->rating) }}<span class="text-neutral-300">{{ str_repeat('★', 5 - $review->rating) }}</span></span>
                         · <bdi>{{ $review->author_name }}</bdi>
                         @if ($review->order)
-                            · <a href="{{ r('admin.orders.show', $review->order) }}" class="underline underline-offset-2">{{ __('reviews.admin.order') }} #{{ $review->order->number }}</a>
+                            · @if (auth()->user()->canManage('orders'))<a href="{{ r('admin.orders.show', $review->order) }}" class="underline underline-offset-2">{{ __('reviews.admin.order') }} #{{ $review->order->number }}</a>@else{{ __('reviews.admin.order') }} #{{ $review->order->number }}@endif
                         @endif
                     </p>
                     <p class="text-xs text-primary-dark/50">{{ $review->created_at->copy()->locale(app()->getLocale())->isoFormat('D MMMM YYYY, HH:mm') }}</p>

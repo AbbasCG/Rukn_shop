@@ -33,5 +33,8 @@ class AppServiceProvider extends ServiceProvider
                 \App\Support\Wishlist::mergeGuestInto($event->user);
             }
         });
+
+        // Who changed what in the admin panel.
+        \App\Support\ActivityLog::register();
     }
 }

@@ -435,8 +435,8 @@ return [
         'stats' => [
             'total' => 'Totaal gebruikers',
             'active_accounts' => 'Actieve accounts',
-            'admin' => 'Beheerders',
-            'admin_accounts' => 'Beheeraccounts',
+            'admin' => 'Team',
+            'admin_accounts' => 'Eigenaren en medewerkers',
             'regular' => 'Reguliere gebruikers',
             'customer_accounts' => 'Klantaccounts',
         ],

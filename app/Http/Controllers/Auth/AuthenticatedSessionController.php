@@ -65,7 +65,7 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
 
-        if ($user && method_exists($user, 'isAdmin') && $user->isAdmin()) {
+        if ($user && $user->canAccessAdmin()) {
             return redirect()->route('admin.dashboard')->with($flashMessages);
         }
 

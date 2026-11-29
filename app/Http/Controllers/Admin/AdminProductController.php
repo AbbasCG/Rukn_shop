@@ -100,10 +100,6 @@ class AdminProductController extends Controller
      */
     public function create()
     {
-        if (!auth()->user() || !auth()->user()->isAdmin()) {
-            abort(403, 'Unauthorized. Admin access required.');
-        }
-
         $categories = Category::select('id', 'name')->orderBy('name')->get();
         return view('admin.products.create', compact('categories'));
     }
