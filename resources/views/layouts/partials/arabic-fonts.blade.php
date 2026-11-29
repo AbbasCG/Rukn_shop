@@ -1,11 +1,13 @@
 {{--
     Arabic typography. Included in every layout; outputs nothing for nl/en.
 
-    Primary font: Thmanyah (خط ثمانية). Its license does not allow the files to
-    be redistributed or modified, so they are not shipped with the project:
-    download the font from Thmanyah and copy the .otf files, unchanged, into
-    public/fonts/thmanyah/. Every file found there is registered automatically;
-    family and weight are read from the file name (e.g. "...Sans-Bold.otf").
+    Primary font: Thmanyah (خط ثمانية): Thmanyah Sans for text, Thmanyah Serif
+    Display for large headings. Its license allows using it on our website but
+    not publishing the files, so they are not in git (see .gitignore): download
+    the font from https://font.thmanyah.com and copy the files, unchanged, into
+    public/fonts/thmanyah/ on the server. Every file found there is registered
+    automatically; family and weight are read from the file name
+    (e.g. "thmanyahsans-Bold.woff2").
 
     Fallback: IBM Plex Sans Arabic (SIL OFL 1.1, self-hosted in
     public/fonts/ibm-plex-sans-arabic/), used until the Thmanyah files are
@@ -69,11 +71,16 @@
         ];
     @endphp
 
-    @foreach ($thmanyahFaces as $face)
-        @if ($face['weight'] === 400 && $face['family'] === 'Thmanyah Sans' && $face['style'] === 'normal')
-            <link rel="preload" href="{{ $face['url'] }}" as="font" type="font/{{ $face['format'] === 'opentype' ? 'otf' : $face['format'] }}" crossorigin>
-        @endif
-    @endforeach
+    @php
+        // Preload the text face body copy uses: Regular, or the closest weight.
+        $textFace = collect($thmanyahFaces)
+            ->filter(fn ($face) => $face['family'] === 'Thmanyah Sans' && $face['style'] === 'normal')
+            ->sortBy(fn ($face) => abs($face['weight'] - 400) * 2 + ($face['weight'] > 400 ? 1 : 0))
+            ->first();
+    @endphp
+    @if ($textFace)
+        <link rel="preload" href="{{ $textFace['url'] }}" as="font" type="font/{{ $textFace['format'] === 'opentype' ? 'otf' : $textFace['format'] }}" crossorigin>
+    @endif
 
     <style>
         @foreach ($thmanyahFaces as $face)
@@ -101,15 +108,21 @@
 
         html:lang(ar) {
             --font-arabic: 'Thmanyah Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+            --font-arabic-display: 'Thmanyah Serif Display', var(--font-arabic);
         }
 
         /* Beats Tailwind's .font-sans / .font-heading and the base h1–h6 rule. */
         html:lang(ar) body,
         html:lang(ar) .font-sans,
-        html:lang(ar) .font-heading,
-        html:lang(ar) :is(h1, h2, h3, h4, h5, h6),
+        html:lang(ar) :is(h3, h4, h5, h6),
         html:lang(ar) :is(input, select, textarea, button) {
             font-family: var(--font-arabic);
+        }
+
+        /* Large headings: the serif display cut (bold or black). */
+        html:lang(ar) .font-heading,
+        html:lang(ar) :is(h1, h2) {
+            font-family: var(--font-arabic-display);
         }
 
         /* Letter-spacing breaks the joins between Arabic letters. */

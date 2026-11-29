@@ -163,6 +163,10 @@ php artisan media:copy
 php artisan two-factor:disable admin@example.com
 ```
 
+### خط ثمانية (للصفحات العربية)
+
+ترخيص خط ثمانية يسمح باستعماله في الموقع لكنه يمنع نشر ملفاته، والمستودع عام، لذلك ملفات الخط **ليست في git**. ارفعها بنفسك مرة واحدة إلى السيرفر (مدير الملفات في Hostinger) داخل المجلد `public/fonts/thmanyah/` بأسمائها كما هي، مثل `thmanyahsans-Bold.woff2` و `thmanyahserifdisplay-Black.woff2`. يتعرّف المتجر عليها تلقائياً: Thmanyah Sans للنص، و Thmanyah Serif Display للعناوين الكبيرة. وحتى ترفعها يُستعمل خط IBM Plex Sans Arabic. تحديثات git لا تحذف هذه الملفات.
+
 ## هيكل مختصر
 
 - `app/Support/`: منطق المتجر (الشحن، السلة للزوار، المخزون، الدفع، Mollie، الإيميلات).
