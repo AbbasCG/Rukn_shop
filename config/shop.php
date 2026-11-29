@@ -101,6 +101,13 @@ return [
         'per_hour' => max(1, (int) env('SHOP_NEWSLETTER_PER_HOUR', 100)),
     ],
 
+    // Anonymous visitor statistics (no cookies). The country database is
+    // downloaded by `php artisan visitors:update-geoip`; the path is only
+    // changed in tests.
+    'visitors' => [
+        'geoip_path' => null,
+    ],
+
     'returns' => [
         // Days after delivery in which a customer may return an order.
         // Dutch/EU law requires at least 14 for online purchases.

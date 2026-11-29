@@ -32,7 +32,7 @@ return [
         'newsletter' => 'Nieuwsbrief',
         'newsletter_help' => 'Nieuwsbrieven schrijven en versturen, abonnees exporteren.',
         'reports' => 'Rapporten en omzet',
-        'reports_help' => 'Verkooprapporten en de omzet op het dashboard.',
+        'reports_help' => 'Verkooprapporten, bezoekersstatistieken en de omzet op het dashboard.',
     ],
 
     'activity' => [
