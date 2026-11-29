@@ -27,6 +27,8 @@ return [
         'what_payment_title' => 'Betaling',
         'what_payment_online' => 'Wij zien en bewaren nooit je kaart- of bankgegevens. Online betalingen worden afgehandeld door onze betaaldienst Mollie; wij ontvangen alleen de status van de betaling en een betaalreferentie.',
         'what_payment_cod' => 'Je betaalt bij aflevering. Wij ontvangen en bewaren geen kaart- of bankgegevens.',
+        'what_stats_title' => 'Bezoekersstatistieken (anoniem, geen cookies)',
+        'what_stats' => 'Om te zien hoe de winkel wordt gebruikt, tellen we zelf paginaweergaven, zonder cookies en zonder externe dienst. We noteren de pagina, de website of campagnelink waar je vandaan kwam, het soort apparaat (telefoon, tablet of computer), de taal van de winkel en het land bij benadering. Je IP-adres en browser worden alleen op dat moment gebruikt om een code te maken die dezelfde bezoeker die ene dag herkent; die code wordt gemaakt met een geheim dat elke dag verandert en daarna wordt gewist, zodat hij niet naar jou te herleiden is. Het IP-adres zelf wordt nooit opgeslagen. Grondslag: ons gerechtvaardigd belang om de winkel te verbeteren (artikel 6 lid 1 sub f AVG).',
         'what_technical_title' => 'Technische gegevens',
         'what_technical' => 'Als je de winkel bezoekt, legt onze server je IP-adres, de opgevraagde pagina\'s en je browsertype vast in de logbestanden. Dit gebruiken we alleen om de winkel werkend en veilig te houden (bijvoorbeeld om te veel inlogpogingen te blokkeren).',
         'what_cookies' => 'De winkel gebruikt alleen cookies die nodig zijn om te werken; zie ons',
@@ -36,7 +38,7 @@ return [
         'why_legal' => 'Voor onze administratie: de Nederlandse belastingwet verplicht ons bestel- en betaalgegevens te bewaren (artikel 6 lid 1 sub c AVG).',
         'why_interest' => 'Om je vragen te beantwoorden, de winkel te beveiligen en misbruik te voorkomen: ons gerechtvaardigd belang (artikel 6 lid 1 sub f AVG).',
         'why_cart_reminders' => 'Heb je een account en laat je artikelen in je winkelwagen liggen, dan kunnen we je hooguit twee herinneringen over die winkelwagen mailen (ons gerechtvaardigd belang, artikel 6 lid 1 sub f AVG). Elke herinnering heeft een link om ze te stoppen, en je kunt ze in je profiel uitzetten.',
-        'why_not' => 'We sturen alleen een nieuwsbrief als je je daarvoor aanmeldt en bevestigt, gebruiken geen analyse- of trackingdiensten, maken geen profielen, nemen geen geautomatiseerde besluiten over je en verkopen je gegevens nooit.',
+        'why_not' => 'We sturen alleen een nieuwsbrief als je je daarvoor aanmeldt en bevestigt, tellen bezoeken alleen anoniem en zonder cookies (zie hierboven), volgen je niet over meerdere dagen of andere websites, maken geen profielen, nemen geen geautomatiseerde besluiten over je en verkopen je gegevens nooit.',
 
         'share_title' => '4. Wie je gegevens ontvangt',
         'share_intro' => 'We delen gegevens alleen met bedrijven die ons helpen de winkel te laten draaien, en alleen wat zij nodig hebben. Dienstverleners die gegevens namens ons verwerken, mogen ze alleen daarvoor gebruiken.',
@@ -58,6 +60,7 @@ return [
         'keep_contact' => 'Contactberichten: zolang nodig is om je vraag af te handelen.',
         'keep_stock' => 'Verzoeken om bericht als een product terug is: verwijderd 30 dagen nadat we de e-mail stuurden, of na 180 dagen als het artikel niet terugkwam.',
         'keep_newsletter' => 'Nieuwsbrief: tot je je afmeldt; verwijderd 30 dagen na afmelden (onbevestigde aanmeldingen na 30 dagen).',
+        'keep_stats' => 'Anonieme bezoekersstatistieken: 25 maanden.',
         'keep_logs' => 'Serverlogs: korte tijd, bewaard door onze hostingpartij.',
 
         'security_title' => '6. Beveiliging',

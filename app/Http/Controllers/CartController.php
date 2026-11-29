@@ -108,6 +108,8 @@ class CartController extends Controller
             ? __('cart.flash.stock_limited', ['count' => $stock])
             : __('cart.flash.added');
 
+        \App\Support\VisitTracker::event($request, 'cart');   // anonymous statistics
+
         return $this->cartResponse($request, true, $message, $count, $limited);
     }
 

@@ -29,6 +29,7 @@
                 ['label' => __('size_guide.admin.title'), 'route' => 'admin.size-guide.edit', 'icon' => 'ruler', 'can' => 'products'],
                 ['label' => __('admin.sidebar.items.orders'), 'route' => 'admin.orders.index', 'icon' => 'shopping-bag', 'can' => 'orders'],
                 ['label' => __('admin.sidebar.items.reports'), 'route' => 'admin.reports.index', 'icon' => 'chart-bar', 'can' => 'reports'],
+                ['label' => __('visitors.title'), 'route' => 'admin.visitors.index', 'icon' => 'users', 'can' => 'reports'],
                 ['label' => __('feeds.admin.title'), 'route' => 'admin.feeds.index', 'icon' => 'tag', 'can' => 'products'],
                 ['label' => __('admin.sidebar.items.messages'), 'route' => 'admin.messages.index', 'icon' => 'envelope', 'can' => 'messages', 'badge' => fn () => \App\Models\ContactMessage::unread()->count()],
                 ['label' => __('coupons.admin.title'), 'route' => 'admin.coupons.index', 'icon' => 'tag', 'can' => 'coupons'],

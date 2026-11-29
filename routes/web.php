@@ -211,6 +211,7 @@ Route::prefix('{locale}')
 
             // Sales reports.
             Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->middleware('adminSection:reports')->name('reports.index');
+            Route::get('/visitors', [\App\Http\Controllers\Admin\VisitorController::class, 'index'])->middleware('adminSection:reports')->name('visitors.index');
 
             // The owner only.
             Route::middleware('adminSection:owner')->group(function () {

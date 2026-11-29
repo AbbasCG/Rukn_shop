@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Bezoekers',
+    'subtitle' => 'Anonieme bezoekersstatistieken: geen cookies, geen IP-adressen opgeslagen.',
+    'tiles' => [
+        'visitors' => 'Bezoekers',
+        'views' => 'Paginaweergaven',
+        'conversion' => 'Conversie',
+    ],
+    'chart_daily' => 'Bezoekers per dag',
+    'chart_monthly' => 'Bezoekers per maand',
+    'empty' => 'Nog geen bezoekers geteld in deze periode.',
+    'no_comparison' => 'Geen bezoekers in de vorige periode om mee te vergelijken',
+    'nothing' => 'Nog niets.',
+    'visitors_count' => '{1} :count bezoeker|[0,*] :count bezoekers',
+    'views_count' => '{1} :count paginaweergave|[0,*] :count paginaweergaven',
+    'funnel' => [
+        'title' => 'Van bezoek tot bestelling',
+        'help' => 'Hoeveel bezoekers elke stap bereikten. Een bezoeker telt één keer per dag.',
+        'visitors' => 'Bezocht de winkel',
+        'product' => 'Bekeek een product',
+        'cart' => 'Legde iets in de winkelwagen',
+        'checkout' => 'Opende de kassa',
+        'order' => 'Plaatste een bestelling',
+    ],
+    'sources' => 'Waar bezoekers vandaan komen',
+    'sources_help' => 'Uit de link waarop ze klikten, of de utm_source in je eigen links.',
+    'campaigns' => 'Campagnes',
+    'campaigns_help' => 'Zet ?utm_campaign=naam achter de links in je posts en advertenties om ze hier te zien.',
+    'products' => 'Meest bekeken producten',
+    'pages' => 'Meest bezochte pagina\'s',
+    'devices' => 'Apparaten',
+    'languages' => 'Taal van de winkel',
+    'countries' => 'Landen (bij benadering)',
+    'no_geoip' => 'Landen verschijnen zodra de gratis landendatabase is gedownload: php artisan visitors:update-geoip (gaat daarna elke maand vanzelf).',
+    'privacy_note' => 'Een bezoeker wordt maar één dag herkend, met een code die niet naar een persoon te herleiden is. Bezoekers worden niet over meerdere dagen of andere websites gevolgd. De eigenaar en medewerkers tellen niet mee.',
+    'values' => [
+        'source' => [
+            'direct' => 'Direct of onbekend',
+            'Other search engine' => 'Andere zoekmachine',
+            'Newsletter' => 'Nieuwsbrief',
+        ],
+        'device' => [
+            'mobile' => 'Mobiel',
+            'tablet' => 'Tablet',
+            'desktop' => 'Computer',
+        ],
+        'locale' => [
+            'nl' => 'Nederlands',
+            'en' => 'Engels',
+            'ar' => 'Arabisch',
+        ],
+    ],
+];

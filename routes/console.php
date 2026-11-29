@@ -17,11 +17,15 @@ Schedule::command('reviews:send-requests')->hourly()->withoutOverlapping();
 
 // Delete old "email me when it is back" requests (privacy policy: 30 days
 // after the email, 180 days when the item never came back), old newsletter
-// sign-ups and admin activity older than a year.
-Schedule::command('model:prune', ['--model' => [\App\Models\StockNotification::class, \App\Models\NewsletterSubscriber::class, \App\Models\AdminActivity::class]])->daily();
+// sign-ups, admin activity older than a year and anonymous visit counts
+// older than 25 months.
+Schedule::command('model:prune', ['--model' => [\App\Models\StockNotification::class, \App\Models\NewsletterSubscriber::class, \App\Models\AdminActivity::class, \App\Models\Visit::class]])->daily();
 
 // Remind customers with an account about what they left in their cart.
 Schedule::command('cart:send-reminders')->hourly()->withoutOverlapping();
 
 // Newsletters go out in batches (SHOP_NEWSLETTER_PER_HOUR).
 Schedule::command('newsletter:send-batch')->everyFiveMinutes()->withoutOverlapping();
+
+// Country lookup for the visitor statistics (free DB-IP Lite database, monthly).
+Schedule::command('visitors:update-geoip')->monthlyOn(3, '04:17');

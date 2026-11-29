@@ -27,6 +27,8 @@ return [
         'what_payment_title' => 'Payment',
         'what_payment_online' => 'We never see or store your card or bank details. Online payments are handled by our payment provider Mollie; we only receive the payment status and a payment reference.',
         'what_payment_cod' => 'You pay on delivery. We do not receive or store any card or bank details.',
+        'what_stats_title' => 'Visitor statistics (anonymous, no cookies)',
+        'what_stats' => 'To see how the shop is used we count page views ourselves, without cookies and without any outside service. We note the page, the website or campaign link you came from, the type of device (phone, tablet or computer), the shop language and the approximate country. Your IP address and browser are only used, in the moment, to make a code that recognises the same visitor for that one day; the code is made with a secret that changes every day and is then deleted, so it cannot be traced back to you, and the IP address itself is never stored. Basis: our legitimate interest in improving the shop (article 6(1)(f) GDPR).',
         'what_technical_title' => 'Technical data',
         'what_technical' => 'When you visit the shop, our server records your IP address, the pages requested and your browser type in its logs. We use this only to keep the shop working and secure (for example to block too many login attempts).',
         'what_cookies' => 'The shop only uses cookies that are needed for it to work; see our',
@@ -36,7 +38,7 @@ return [
         'why_legal' => 'To keep our accounts: Dutch tax law requires us to keep order and payment records (article 6(1)(c) GDPR).',
         'why_interest' => 'To answer your questions, to keep the shop secure and to prevent misuse: our legitimate interest (article 6(1)(f) GDPR).',
         'why_cart_reminders' => 'If you have an account and leave items in your cart, we may email you up to two reminders about that cart (our legitimate interest, article 6(1)(f) GDPR). Every reminder has a link to stop them, and you can turn them off in your profile.',
-        'why_not' => 'We only send a newsletter if you sign up for it and confirm, do not use analytics or tracking, do not build profiles, do not make automated decisions about you and never sell your data.',
+        'why_not' => 'We only send a newsletter if you sign up for it and confirm, count visits only anonymously and without cookies (see above), do not track you across days or other websites, do not build profiles, do not make automated decisions about you and never sell your data.',
 
         'share_title' => '4. Who receives your data',
         'share_intro' => 'We only share data with companies that help us run the shop, and only what they need. Service providers that process data on our behalf may only use it for that purpose.',
@@ -58,6 +60,7 @@ return [
         'keep_contact' => 'Contact messages: as long as needed to handle your question.',
         'keep_stock' => 'Requests to be told a product is back: deleted 30 days after we sent the email, or after 180 days if the item did not come back.',
         'keep_newsletter' => 'Newsletter: until you unsubscribe; deleted 30 days after unsubscribing (unconfirmed sign-ups after 30 days).',
+        'keep_stats' => 'Anonymous visitor statistics: 25 months.',
         'keep_logs' => 'Server logs: for a short period, kept by our hosting provider.',
 
         'security_title' => '6. Security',
