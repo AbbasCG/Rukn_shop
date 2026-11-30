@@ -1,82 +1,74 @@
 <x-guest-layout>
-    <div>
-        <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status class="mb-6" :status="session('status')" />
 
-        <!-- Header Section -->
-        <div class="mb-8 text-center">
-            <a href="{{ r('home') }}" class="inline-block">
-                <x-application-logo class="h-12 w-auto text-primary-dark" />
-            </a>
-            <h1 class="mt-6 text-3xl font-bold text-primary-dark">{{ __('auth.login.title') }}</h1>
-            <p class="mt-2 text-sm text-primary-dark/60">{{ __('auth.login.subtitle') }}</p>
+    @include('auth.partials.heading', [
+        'eyebrow' => __('auth.ui.eyebrow_account'),
+        'title' => __('auth.login.title'),
+        'subtitle' => __('auth.login.subtitle'),
+    ])
+
+    <form method="POST" action="{{ r('login') }}" class="space-y-5">
+        @csrf
+
+        <div>
+            <x-input-label for="email" :value="__('auth.login.email_label')" />
+            <x-text-input
+                id="email"
+                type="email"
+                name="email"
+                :value="old('email')"
+                required
+                autofocus
+                autocomplete="username"
+                dir="ltr"
+                class="rtl:text-end"
+                placeholder="{{ __('auth.login.email_placeholder') }}" />
+            <x-input-error :messages="$errors->get('email')" />
         </div>
 
-        <!-- Login Form -->
-        <form method="POST" action="{{ r('login') }}" class="space-y-6">
-            @csrf
-
-            <!-- Email Address -->
-            <div>
-                <x-input-label for="email" :value="__('auth.login.email_label')" class="block text-sm font-medium text-primary-dark mb-2" />
-                <x-text-input
-                    id="email"
-                    class="w-full px-4 py-3 rounded-lg border border-primary-gray bg-white text-primary-dark placeholder-primary-dark/40 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:border-primary-dark hover:border-primary-dark/50"
-                    type="email"
-                    name="email"
-                    :value="old('email')"
-                    required
-                    autofocus
-                    autocomplete="username"
-                    placeholder="{{ __('auth.login.email_placeholder') }}" />
-                <x-input-error :messages="$errors->get('email')" class="mt-2 text-sm text-red-600" />
-            </div>
-
-            <!-- Password -->
-            <div>
-                <x-input-label for="password" :value="__('auth.login.password_label')" class="block text-sm font-medium text-primary-dark mb-2" />
-                <x-text-input
-                    id="password"
-                    class="w-full px-4 py-3 rounded-lg border border-primary-gray bg-white text-primary-dark placeholder-primary-dark/40 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:border-primary-dark hover:border-primary-dark/50"
-                    type="password"
-                    name="password"
-                    required
-                    autocomplete="current-password"
-                    placeholder="{{ __('auth.login.password_placeholder') }}" />
-                <x-input-error :messages="$errors->get('password')" class="mt-2 text-sm text-red-600" />
-            </div>
-
-            <!-- Remember Me -->
-            <div class="flex items-center justify-between">
-                <label for="remember_me" class="flex items-center cursor-pointer">
-                    <input
-                        id="remember_me"
-                        type="checkbox"
-                        class="w-4 h-4 rounded border-primary-gray bg-white text-primary-dark shadow-sm cursor-pointer focus:ring-2 focus:ring-primary-dark/20"
-                        name="remember">
-                    <span class="ms-2 text-sm text-primary-dark/70">{{ __('auth.login.remember') }}</span>
-                </label>
-
+        <div>
+            <div class="flex items-baseline justify-between gap-4">
+                <x-input-label for="password" :value="__('auth.login.password_label')" />
                 @if (Route::has('password.request'))
-                <a class="text-sm text-primary-dark/70 hover:text-primary-dark transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-dark" href="{{ r('password.request') }}">
-                    {{ __('auth.login.forgot') }}
-                </a>
+                    <a class="mb-2 rounded text-sm font-medium text-primary-800/70 underline-offset-4 transition hover:text-accent-500 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/60" href="{{ r('password.request') }}">
+                        {{ __('auth.login.forgot') }}
+                    </a>
                 @endif
             </div>
+            <x-text-input
+                id="password"
+                type="password"
+                name="password"
+                toggle
+                required
+                autocomplete="current-password"
+                placeholder="{{ __('auth.login.password_placeholder') }}" />
+            <x-input-error :messages="$errors->get('password')" />
+        </div>
 
-            <!-- Submit Button -->
-            <button type="submit" class="w-full py-3 px-4 bg-primary-dark text-white font-semibold rounded-lg hover:bg-primary-dark/90 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:ring-offset-2 focus:ring-offset-primary-light">
-                {{ __('auth.login.submit') }}
-            </button>
+        <label for="remember_me" class="inline-flex cursor-pointer items-center gap-3 text-sm text-primary-800/75">
+            <input
+                id="remember_me"
+                type="checkbox"
+                class="h-5 w-5 cursor-pointer rounded-md border-primary-800/20 text-accent-400 focus:ring-accent-400/40"
+                name="remember">
+            <span>{{ __('auth.login.remember') }}</span>
+        </label>
 
-            <!-- Register Link -->
-            <div class="text-center">
-                <p class="text-sm text-primary-dark/70">
-                    {{ __('auth.login.no_account') }}
-                    <a href="{{ r('register') }}" class="font-semibold text-primary-dark hover:text-primary-dark/80 transition-colors duration-300">
-                        {{ __('auth.login.create_one') }}
-                    </a>
-                </p>
-            </div>
-        </form>
+        <button type="submit" class="btn-primary btn-shine w-full">
+            {{ __('auth.login.submit') }}
+            <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+    </form>
+
+    <div class="mt-8 space-y-3 border-t border-primary-800/10 pt-6 text-center text-sm text-primary-800/70">
+        <p>
+            {{ __('auth.login.no_account') }}
+            <a href="{{ r('register') }}" class="font-semibold text-primary-800 underline decoration-accent-400/60 underline-offset-4 transition hover:text-accent-500">{{ __('auth.login.create_one') }}</a>
+        </p>
+        <p>
+            {{ __('auth.ui.guest_order_prefix') }}
+            <a href="{{ r('orders.lookup') }}" class="font-semibold text-primary-800 underline decoration-accent-400/60 underline-offset-4 transition hover:text-accent-500">{{ __('auth.ui.guest_order_link') }}</a>
+        </p>
     </div>
 </x-guest-layout>

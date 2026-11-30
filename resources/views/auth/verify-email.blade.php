@@ -1,51 +1,42 @@
 <x-guest-layout>
-    <div>
-        <!-- Header Section -->
-        <div class="mb-8 text-center">
-            <a href="{{ r('home') }}" class="inline-block">
-                <x-application-logo class="h-12 w-auto text-primary-dark" />
-            </a>
-            <h1 class="mt-6 text-3xl font-bold text-primary-dark">{{ __('auth.verify.title') }}</h1>
-            <p class="mt-2 text-sm text-primary-dark/60">{{ __('auth.verify.subtitle') }}</p>
-        </div>
+    @include('auth.partials.heading', [
+        'eyebrow' => __('auth.ui.eyebrow_account'),
+        'title' => __('auth.verify.title'),
+        'subtitle' => __('auth.verify.subtitle'),
+    ])
 
-        <!-- Info Message -->
-        <div class="mb-8 p-4 rounded-lg bg-blue-50 border border-blue-200">
-            <p class="text-sm text-blue-900">
-                {{ __('auth.verify.message') }}
-            </p>
-        </div>
-
-        @if (session('status') == 'verification-link-sent')
-        <div class="mb-6 p-4 rounded-lg bg-green-50 border border-green-200">
-            <p class="text-sm text-green-900 font-medium">
-                {{ __('auth.verify.resent') }}
-            </p>
-        </div>
-        @endif
-
-        <!-- Action Buttons -->
-        <div class="space-y-4">
-            <!-- Resend Link Button -->
-            <form method="POST" action="{{ r('verification.send') }}" class="w-full">
-                @csrf
-                <button type="submit" class="w-full py-3 px-4 bg-primary-dark text-white font-semibold rounded-lg hover:bg-primary-dark/90 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:ring-offset-2 focus:ring-offset-primary-light">
-                    {{ __('auth.verify.resend') }}
-                </button>
-            </form>
-
-            <!-- Logout Button -->
-            <form method="POST" action="{{ r('logout') }}" class="w-full">
-                @csrf
-                <button type="submit" class="w-full py-3 px-4 bg-primary-gray text-primary-dark font-semibold rounded-lg hover:bg-primary-gray/80 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:ring-offset-2 focus:ring-offset-primary-light">
-                    {{ __('auth.verify.logout') }}
-                </button>
-            </form>
-        </div>
-
-        <!-- Help Text -->
-        <div class="mt-6 text-center text-sm text-primary-dark/60">
-            <p>{{ __('auth.verify.not_received') }} <span class="block mt-1">{{ __('auth.verify.help') }}</span></p>
-        </div>
+    {{-- Envelope illustration + explanation --}}
+    <div class="mb-6 flex items-start gap-4 rounded-3xl bg-sand-100/70 p-5">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-oud-500 shadow-soft" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" />
+            </svg>
+        </span>
+        <p class="text-sm leading-relaxed text-primary-800/80">{{ __('auth.verify.message') }}</p>
     </div>
+
+    @if (session('status') == 'verification-link-sent')
+        <x-auth-session-status class="mb-6" :status="__('auth.verify.resent')" />
+    @endif
+
+    <div class="space-y-3">
+        <form method="POST" action="{{ r('verification.send') }}">
+            @csrf
+            <button type="submit" class="btn-primary btn-shine w-full">
+                {{ __('auth.verify.resend') }}
+            </button>
+        </form>
+
+        <form method="POST" action="{{ r('logout') }}">
+            @csrf
+            <button type="submit" class="btn-ghost w-full">
+                {{ __('auth.verify.logout') }}
+            </button>
+        </form>
+    </div>
+
+    <p class="mt-8 border-t border-primary-800/10 pt-6 text-center text-sm text-primary-800/65">
+        {{ __('auth.verify.not_received') }}
+        <span class="mt-1 block">{{ __('auth.verify.help') }}</span>
+    </p>
 </x-guest-layout>

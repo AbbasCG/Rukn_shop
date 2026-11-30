@@ -10,6 +10,7 @@ return [
     '404' => [
         'title' => 'Page not found',
         'message' => 'This page does not exist or has moved. The product may no longer be available.',
+        'hint' => 'Tip: check the address, or use the search in the shop.',
     ],
     '403' => [
         'title' => 'No access',
@@ -31,4 +32,5 @@ return [
         'title' => 'Back soon',
         'message' => 'We are carrying out maintenance. Please try again in a few minutes.',
     ],
+    'back' => 'Go back',
 ];

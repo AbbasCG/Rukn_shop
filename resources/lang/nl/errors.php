@@ -10,6 +10,7 @@ return [
     '404' => [
         'title' => 'Pagina niet gevonden',
         'message' => 'Deze pagina bestaat niet of is verplaatst. Misschien is het product niet meer beschikbaar.',
+        'hint' => 'Tip: controleer het adres, of zoek in de winkel.',
     ],
     '403' => [
         'title' => 'Geen toegang',
@@ -31,4 +32,5 @@ return [
         'title' => 'Zo terug',
         'message' => 'We voeren onderhoud uit. Probeer het over een paar minuten opnieuw.',
     ],
+    'back' => 'Ga terug',
 ];

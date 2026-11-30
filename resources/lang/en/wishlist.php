@@ -11,4 +11,9 @@ return [
     'removed' => 'Removed from your favourites.',
     'empty' => 'No favourites yet.',
     'empty_hint' => 'Tap the heart on a product to save it here.',
+
+    'eyebrow' => 'Your selection',
+    'count' => ':count saved piece|:count saved pieces',
+    'empty_cta' => 'Discover the collection',
+    'empty_collections' => 'Browse collections',
 ];

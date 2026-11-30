@@ -2,10 +2,10 @@
 
 @php
 $classes = ($active ?? false)
-            ? 'block w-full ps-3 pe-4 py-2 border-s-4 border-primary-dark text-start text-base font-medium text-primary-dark bg-primary-light focus:outline-none focus:text-primary-dark focus:bg-primary-gray focus:border-primary-dark transition duration-300 ease-in-out transform hover:translate-x-1 hover:scale-105'
-            : 'block w-full ps-3 pe-4 py-2 border-s-4 border-transparent text-start text-base font-medium text-primary-gray hover:text-primary-dark hover:bg-primary-light/80 hover:border-primary-gray focus:outline-none focus:text-primary-dark focus:bg-primary-light focus:border-primary-gray transition duration-300 ease-in-out transform hover:translate-x-1 hover:scale-105';
+            ? 'flex w-full items-center gap-3 rounded-2xl border-s-2 border-accent-400 bg-white px-4 py-3 text-start text-base font-semibold text-primary-800 shadow-soft transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/50'
+            : 'flex w-full items-center gap-3 rounded-2xl border-s-2 border-transparent px-4 py-3 text-start text-base font-medium text-primary-800/70 transition hover:bg-white/70 hover:text-primary-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/50';
 @endphp
 
-<a {{ $attributes->merge(['class' => $classes]) }}>
+<a {{ $attributes->merge(['class' => $classes]) }} @if ($active ?? false) aria-current="page" @endif>
     {{ $slot }}
 </a>

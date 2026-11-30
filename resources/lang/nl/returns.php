@@ -44,4 +44,9 @@ return [
         'refunded' => 'terugbetaald op :date',
         'pending' => 'wordt terugbetaald',
     ],
+    'request' => [
+        'title' => 'Iets retourneren?',
+        'text' => 'Je hebt na bezorging :days dagen bedenktijd. Vul het herroepingsformulier in of neem contact met ons op.',
+        'policy' => 'Verzenden & retourneren',
+    ],
 ];

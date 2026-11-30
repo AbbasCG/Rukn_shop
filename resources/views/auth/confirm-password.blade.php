@@ -1,50 +1,36 @@
 <x-guest-layout>
-    <div>
-        <!-- Header Section -->
-        <div class="mb-8 text-center">
-            <a href="{{ r('home') }}" class="inline-block">
-                <x-application-logo class="h-12 w-auto text-primary-dark" />
+    @include('auth.partials.heading', [
+        'eyebrow' => __('auth.ui.eyebrow_security'),
+        'title' => __('auth.confirm.title'),
+        'subtitle' => __('auth.confirm.helper'),
+    ])
+
+    <form method="POST" action="{{ r('password.confirm') }}" class="space-y-5">
+        @csrf
+
+        <div>
+            <x-input-label for="password" :value="__('auth.confirm.password_label')" />
+            <x-text-input
+                id="password"
+                type="password"
+                name="password"
+                toggle
+                required
+                autofocus
+                autocomplete="current-password"
+                placeholder="{{ __('auth.confirm.password_placeholder') }}" />
+            <x-input-error :messages="$errors->get('password')" />
+        </div>
+
+        <button type="submit" class="btn-primary btn-shine w-full">
+            {{ __('auth.confirm.submit') }}
+        </button>
+
+        <div class="text-center">
+            <a href="{{ url()->previous() !== url()->current() ? url()->previous() : r('home') }}" class="inline-flex items-center gap-2 rounded text-sm font-medium text-primary-800/70 transition hover:text-accent-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/60">
+                <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+                {{ __('auth.confirm.back') }}
             </a>
-            <h1 class="mt-6 text-3xl font-bold text-primary-dark">{{ __('auth.confirm.title') }}</h1>
-            <p class="mt-2 text-sm text-primary-dark/60">{{ __('auth.confirm.subtitle') }}</p>
         </div>
-
-        <!-- Info Message -->
-        <div class="mb-8 p-4 rounded-lg bg-primary-light border border-primary-gray">
-            <p class="text-sm text-primary-dark/80">
-                {{ __('auth.confirm.helper') }}
-            </p>
-        </div>
-
-        <!-- Confirm Password Form -->
-        <form method="POST" action="{{ r('password.confirm') }}" class="space-y-6">
-            @csrf
-
-            <!-- Password -->
-            <div>
-                <x-input-label for="password" :value="__('auth.confirm.password_label')" class="block text-sm font-medium text-primary-dark mb-2" />
-                <x-text-input
-                    id="password"
-                    class="w-full px-4 py-3 rounded-lg border border-primary-gray bg-white text-primary-dark placeholder-primary-dark/40 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:border-primary-dark hover:border-primary-dark/50"
-                    type="password"
-                    name="password"
-                    required
-                    autocomplete="current-password"
-                    placeholder="{{ __('auth.confirm.password_placeholder') }}" />
-                <x-input-error :messages="$errors->get('password')" class="mt-2 text-sm text-red-600" />
-            </div>
-
-            <!-- Submit Button -->
-            <button type="submit" class="w-full py-3 px-4 bg-primary-dark text-white font-semibold rounded-lg hover:bg-primary-dark/90 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:ring-offset-2 focus:ring-offset-primary-light">
-                {{ __('auth.confirm.submit') }}
-            </button>
-
-            <!-- Back Button -->
-            <div class="text-center">
-                <a href="javascript:history.back()" class="text-sm text-primary-dark/70 hover:text-primary-dark transition-colors duration-300">
-                    {{ __('auth.confirm.back') }}
-                </a>
-            </div>
-        </form>
-    </div>
+    </form>
 </x-guest-layout>

@@ -39,4 +39,13 @@ return [
     'value_secure_desc_online' => 'Pay online with iDEAL, card and more on a secure Mollie page.',
     'value_secure_title_both' => 'Pay your way',
     'value_secure_desc_both' => 'Pay online with iDEAL, card and more, or pay on delivery.',
+
+    // Redesigned page (hero, story blocks, values)
+    'hero_read_story' => 'Read our story',
+    'story_eyebrow' => 'Who we are',
+    'story_image_alt' => 'Abayas and an electric mabkhara from Rukn',
+    'name_eyebrow' => 'Our name',
+    'name_title' => 'Rukn means "corner"',
+    'name_text' => 'Every home has a favourite corner: a quiet place where you choose what to wear and where the scent of bakhoor lingers. That is where our name comes from.',
+    'values_eyebrow' => 'What we stand for',
 ];

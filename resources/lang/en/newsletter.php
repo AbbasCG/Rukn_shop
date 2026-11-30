@@ -61,4 +61,5 @@ return [
         'sending_started' => 'Sending to :count subscribers has started (:per_hour per hour).',
         'body_required' => 'Write a text for this language too, or leave its subject empty.',
     ],
+    'browse_collections' => 'Browse the collections',
 ];

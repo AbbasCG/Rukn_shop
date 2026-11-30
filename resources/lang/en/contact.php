@@ -33,8 +33,22 @@ return [
     'faq' => [
         'title' => 'Frequently Asked Questions',
         'subtitle' => 'Quick answers to common questions.',
+        'eyebrow' => 'Good to know',
+        'all' => 'All questions',
     ],
     'flash' => [
         'sent' => 'Thank you! Your message has been sent. We will reply by email.',
+    ],
+
+    // Redesigned page
+    'eyebrow' => 'We are here for you',
+    'form_title' => 'Send us a message',
+    'form_intro' => 'Fill in the form and we will reply by email.',
+    'form_privacy' => 'We only use your details to answer your message.',
+    'methods' => [
+        'email_note' => 'The quickest way to reach us.',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp_note' => 'Send us a message on WhatsApp',
+        'socials' => 'Follow us',
     ],
 ];

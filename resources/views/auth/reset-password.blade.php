@@ -1,69 +1,62 @@
 <x-guest-layout>
-    <div>
-        <!-- Header Section -->
-        <div class="mb-8 text-center">
-            <a href="{{ r('home') }}" class="inline-block">
-                <x-application-logo class="h-12 w-auto text-primary-dark" />
-            </a>
-            <h1 class="mt-6 text-3xl font-bold text-primary-dark">{{ __('auth.reset.title') }}</h1>
-            <p class="mt-2 text-sm text-primary-dark/60">{{ __('auth.reset.subtitle') }}</p>
+    @include('auth.partials.heading', [
+        'eyebrow' => __('auth.ui.eyebrow_security'),
+        'title' => __('auth.reset.title'),
+        'subtitle' => __('auth.reset.subtitle'),
+    ])
+
+    <form method="POST" action="{{ r('password.store') }}" class="space-y-5">
+        @csrf
+
+        <!-- Password Reset Token -->
+        <input type="hidden" name="token" value="{{ $request->route('token') }}">
+
+        <div>
+            <x-input-label for="email" :value="__('auth.reset.email_label')" />
+            <x-text-input
+                id="email"
+                type="email"
+                name="email"
+                :value="old('email', $request->email)"
+                required
+                autofocus
+                autocomplete="username"
+                dir="ltr"
+                class="rtl:text-end"
+                placeholder="{{ __('auth.reset.email_placeholder') }}" />
+            <x-input-error :messages="$errors->get('email')" />
         </div>
 
-        <!-- Reset Password Form -->
-        <form method="POST" action="{{ r('password.store') }}" class="space-y-6">
-            @csrf
+        <div>
+            <x-input-label for="password" :value="__('auth.reset.password_label')" />
+            <x-text-input
+                id="password"
+                type="password"
+                name="password"
+                toggle
+                required
+                autocomplete="new-password"
+                aria-describedby="password-hint"
+                placeholder="{{ __('auth.reset.password_placeholder') }}" />
+            <p id="password-hint" class="mt-2 text-xs text-primary-800/55">{{ __('auth.register.password_hint') }}</p>
+            <x-input-error :messages="$errors->get('password')" />
+        </div>
 
-            <!-- Password Reset Token -->
-            <input type="hidden" name="token" value="{{ $request->route('token') }}">
+        <div>
+            <x-input-label for="password_confirmation" :value="__('auth.reset.confirm_label')" />
+            <x-text-input
+                id="password_confirmation"
+                type="password"
+                name="password_confirmation"
+                toggle
+                required
+                autocomplete="new-password"
+                placeholder="{{ __('auth.reset.password_placeholder') }}" />
+            <x-input-error :messages="$errors->get('password_confirmation')" />
+        </div>
 
-            <!-- Email Address -->
-            <div>
-                <x-input-label for="email" :value="__('auth.reset.email_label')" class="block text-sm font-medium text-primary-dark mb-2" />
-                <x-text-input
-                    id="email"
-                    class="w-full px-4 py-3 rounded-lg border border-primary-gray bg-white text-primary-dark placeholder-primary-dark/40 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:border-primary-dark hover:border-primary-dark/50"
-                    type="email"
-                    name="email"
-                    :value="old('email', $request->email)"
-                    required
-                    autofocus
-                    autocomplete="username"
-                    placeholder="{{ __('auth.reset.email_placeholder') }}" />
-                <x-input-error :messages="$errors->get('email')" class="mt-2 text-sm text-red-600" />
-            </div>
-
-            <!-- Password -->
-            <div>
-                <x-input-label for="password" :value="__('auth.reset.password_label')" class="block text-sm font-medium text-primary-dark mb-2" />
-                <x-text-input
-                    id="password"
-                    class="w-full px-4 py-3 rounded-lg border border-primary-gray bg-white text-primary-dark placeholder-primary-dark/40 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:border-primary-dark hover:border-primary-dark/50"
-                    type="password"
-                    name="password"
-                    required
-                    autocomplete="new-password"
-                    placeholder="{{ __('auth.reset.password_placeholder') }}" />
-                <x-input-error :messages="$errors->get('password')" class="mt-2 text-sm text-red-600" />
-            </div>
-
-            <!-- Confirm Password -->
-            <div>
-                <x-input-label for="password_confirmation" :value="__('auth.reset.confirm_label')" class="block text-sm font-medium text-primary-dark mb-2" />
-                <x-text-input
-                    id="password_confirmation"
-                    class="w-full px-4 py-3 rounded-lg border border-primary-gray bg-white text-primary-dark placeholder-primary-dark/40 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:border-primary-dark hover:border-primary-dark/50"
-                    type="password"
-                    name="password_confirmation"
-                    required
-                    autocomplete="new-password"
-                    placeholder="{{ __('auth.reset.password_placeholder') }}" />
-                <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2 text-sm text-red-600" />
-            </div>
-
-            <!-- Submit Button -->
-            <button type="submit" class="w-full py-3 px-4 bg-primary-dark text-white font-semibold rounded-lg hover:bg-primary-dark/90 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:ring-offset-2 focus:ring-offset-primary-light">
-                {{ __('auth.reset.submit') }}
-            </button>
-        </form>
-    </div>
+        <button type="submit" class="btn-primary btn-shine w-full">
+            {{ __('auth.reset.submit') }}
+        </button>
+    </form>
 </x-guest-layout>

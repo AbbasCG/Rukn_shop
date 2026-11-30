@@ -35,4 +35,21 @@ return [
 
     'still_need_help' => 'Still need help?',
     'contact_us' => 'Contact us',
+
+    'eyebrow' => 'Help centre',
+    'search_label' => 'Search the questions',
+    'search_placeholder' => 'Search, e.g. "returns" or "shipping"',
+    'categories_label' => 'Topics',
+    'categories' => [
+        'all' => 'All questions',
+        'delivery' => 'Shipping & orders',
+        'returns' => 'Returns & changes',
+        'payment' => 'Payment',
+        'help' => 'Contact',
+    ],
+    'no_results' => 'No questions match your search.',
+    'clear_search' => 'Show all questions',
+    'shipping_returns_text' => 'Costs, delivery times and how to return an order.',
+    'size_guide_text' => 'Find the abaya length that suits your height.',
+    'still_need_help_text' => 'Send us a message and we will gladly help you.',
 ];

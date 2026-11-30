@@ -35,4 +35,21 @@ return [
 
     'still_need_help' => 'Nog steeds hulp nodig?',
     'contact_us' => 'Neem contact op',
+
+    'eyebrow' => 'Hulp & service',
+    'search_label' => 'Zoek in de vragen',
+    'search_placeholder' => 'Zoek, bijv. "retour" of "verzending"',
+    'categories_label' => 'Onderwerpen',
+    'categories' => [
+        'all' => 'Alle vragen',
+        'delivery' => 'Verzending & bestellingen',
+        'returns' => 'Retour & wijzigen',
+        'payment' => 'Betalen',
+        'help' => 'Contact',
+    ],
+    'no_results' => 'Geen vragen gevonden voor je zoekopdracht.',
+    'clear_search' => 'Toon alle vragen',
+    'shipping_returns_text' => 'Kosten, levertijden en hoe je een bestelling retourneert.',
+    'size_guide_text' => 'Vind de abaya-lengte die bij jouw lengte past.',
+    'still_need_help_text' => 'Stuur ons een bericht, we helpen je graag.',
 ];

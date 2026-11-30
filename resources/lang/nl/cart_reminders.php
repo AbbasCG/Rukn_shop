@@ -8,4 +8,5 @@ return [
     'turn_on_again' => 'Je kunt ze in je profiel weer aanzetten.',
     'back' => 'Terug naar de winkel',
     'profile_label' => 'Mail me een herinnering als ik artikelen in mijn winkelwagen laat liggen (hooguit twee keer)',
+    'eyebrow' => 'E-mailvoorkeuren',
 ];

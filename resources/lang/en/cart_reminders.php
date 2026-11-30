@@ -8,4 +8,5 @@ return [
     'turn_on_again' => 'You can turn them on again in your profile.',
     'back' => 'Back to the shop',
     'profile_label' => 'Email me a reminder when I leave items in my cart (at most twice)',
+    'eyebrow' => 'Email preferences',
 ];

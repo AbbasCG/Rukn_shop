@@ -33,8 +33,22 @@ return [
     'faq' => [
         'title' => 'Veelgestelde Vragen',
         'subtitle' => 'Snelle antwoorden op veelgestelde vragen.',
+        'eyebrow' => 'Goed om te weten',
+        'all' => 'Alle vragen',
     ],
     'flash' => [
         'sent' => 'Bedankt! Je bericht is verzonden. We antwoorden je per e-mail.',
+    ],
+
+    // Vernieuwde pagina
+    'eyebrow' => 'We staan voor je klaar',
+    'form_title' => 'Stuur ons een bericht',
+    'form_intro' => 'Vul het formulier in en we antwoorden je per e-mail.',
+    'form_privacy' => 'We gebruiken je gegevens alleen om je bericht te beantwoorden.',
+    'methods' => [
+        'email_note' => 'De snelste manier om ons te bereiken.',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp_note' => 'Stuur ons een bericht via WhatsApp',
+        'socials' => 'Volg ons',
     ],
 ];

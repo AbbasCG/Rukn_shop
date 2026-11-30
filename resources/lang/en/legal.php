@@ -164,4 +164,8 @@ return [
         'kvk' => 'Chamber of Commerce (KvK)',
     ],
     'checkout_notice' => 'By placing your order you agree to our :terms. You can withdraw within :days days of receiving it (:form).',
+
+    // Shared by the redesigned legal pages
+    'page_eyebrow' => 'Legal',
+    'toc_title' => 'On this page',
 ];

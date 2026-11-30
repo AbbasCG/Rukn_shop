@@ -44,4 +44,9 @@ return [
         'refunded' => 'refunded on :date',
         'pending' => 'being refunded',
     ],
+    'request' => [
+        'title' => 'Want to return something?',
+        'text' => 'You have :days days after delivery to change your mind. Fill in the withdrawal form or contact us.',
+        'policy' => 'Shipping & returns',
+    ],
 ];
