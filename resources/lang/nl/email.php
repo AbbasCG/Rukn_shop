@@ -1,6 +1,14 @@
 <?php
 
 return [
+    // Labels for the redesigned account, newsletter and contact emails.
+    'layout_b' => [
+        'welcome_eyebrow' => 'Je nieuwe account',
+        'security_eyebrow' => 'Accountbeveiliging',
+        'login_code' => 'Je inlogcode',
+        'sender' => 'Van',
+        'message' => 'Bericht',
+    ],
     'welcome' => [
         'subject' => 'Welkom bij Rukn, :name',
         'preheader' => 'Je account is klaar. Dit kun je ermee.',
