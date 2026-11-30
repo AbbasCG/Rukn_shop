@@ -6,9 +6,15 @@
 
     $totalProducts = \App\Models\Product::count();
     $activeProducts = \App\Models\Product::where('is_active', true)->count();
-    $lowStockProducts = \App\Models\Product::where('stock', '<', 5)->count();
+    $lowStockThreshold ??= 5;
+    $lowStockProducts = \App\Models\Product::where('stock', '<', $lowStockThreshold)->count();
+    $stockFilters = [
+        'in_stock' => __('admin_catalog.products.in_stock'),
+        'low' => __('admin_catalog.products.stock_low'),
+        'out' => __('admin.products.stock.out_of_stock'),
+    ];
 
-    $hasFilters = collect(request()->only(['q', 'category', 'status', 'price_min', 'price_max', 'sort']))->filter(fn ($v) => $v !== null && $v !== '')->isNotEmpty();
+    $hasFilters = collect(request()->only(['q', 'category', 'status', 'stock', 'price_min', 'price_max', 'sort']))->filter(fn ($v) => $v !== null && $v !== '')->isNotEmpty();
     $sorts = [
         'newest' => __('admin_catalog.products.sort_newest'),
         'price_asc' => __('admin_catalog.products.sort_price_asc'),
@@ -114,6 +120,15 @@
                     <option value="inactive" @selected(request('status') === 'inactive')>{{ __('admin.products.status.inactive') }}</option>
                 </select>
             </div>
+            <div>
+                <label for="stock" class="sr-only">{{ __('admin_catalog.products.stock_filter') }}</label>
+                <select id="stock" name="stock" class="admin-input sm:w-40">
+                    <option value="">{{ __('admin_catalog.products.stock_all') }}</option>
+                    @foreach ($stockFilters as $value => $label)
+                        <option value="{{ $value }}" @selected(request('stock') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
             <div class="col-span-2 sm:col-span-1">
                 <label for="sort" class="sr-only">{{ __('admin_catalog.products.sort') }}</label>
                 <select id="sort" name="sort" class="admin-input sm:w-44">
@@ -198,7 +213,7 @@
                                 <td class="whitespace-nowrap">
                                     @if($product->stock <= 0)
                                         <span class="pill pill-danger">{{ __('admin.products.stock.out_of_stock') }}</span>
-                                    @elseif($product->stock < 5)
+                                    @elseif($product->stock < $lowStockThreshold)
                                         <span class="pill pill-warning" title="{{ __('admin_catalog.products.low_stock_hint') }}">{{ __('admin.products.stock.left', ['count' => $product->stock]) }}</span>
                                     @else
                                         <span class="pill pill-success">{{ __('admin_catalog.products.in_stock') }}</span>
