@@ -1,6 +1,14 @@
 <?php
 
 return [
+    // Labels for the redesigned account, newsletter and contact emails.
+    'layout_b' => [
+        'welcome_eyebrow' => 'حسابك الجديد',
+        'security_eyebrow' => 'أمان الحساب',
+        'login_code' => 'رمز الدخول الخاص بك',
+        'sender' => 'من',
+        'message' => 'الرسالة',
+    ],
     'welcome' => [
         'subject' => 'أهلاً بك في ركن يا :name',
         'preheader' => 'حسابك جاهز، وهذا ما يقدّمه لك.',

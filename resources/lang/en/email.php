@@ -1,6 +1,14 @@
 <?php
 
 return [
+    // Labels for the redesigned account, newsletter and contact emails.
+    'layout_b' => [
+        'welcome_eyebrow' => 'Your new account',
+        'security_eyebrow' => 'Account security',
+        'login_code' => 'Your login code',
+        'sender' => 'From',
+        'message' => 'Message',
+    ],
     'welcome' => [
         'subject' => 'Welcome to Rukn, :name',
         'preheader' => 'Your account is ready. Here is what it does for you.',
