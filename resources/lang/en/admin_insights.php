@@ -1,0 +1,50 @@
+<?php
+
+// Admin analytics pages: dashboard, reports, visitors and the activity log.
+return [
+    'dashboard' => [
+        'greeting' => ':greeting, :name',
+        'summary_today' => '{0} No orders yet today.|{1} 1 order came in today.|[2,*] :count orders came in today.',
+        'summary_attention' => '{0} Nothing is waiting for you.|{1} 1 thing is waiting for you.|[2,*] :count things are waiting for you.',
+        'summary_quiet' => 'Here is how the shop is doing.',
+        'sales_30d' => 'Sales, last 30 days',
+        'orders_30d' => 'Orders, last 30 days',
+        'average_30d' => 'Average order, 30 days',
+        'chart_title' => 'Sales, last 30 days',
+        'chart_subtitle' => 'Revenue per day, including VAT, in Dutch time.',
+        'chart_empty' => 'No sales in the last 30 days yet. The chart fills in as soon as the first order comes in.',
+        'chart_total' => 'Total',
+        'chart_best_day' => 'Best day',
+        'full_report' => 'Full report',
+        'attention' => 'Needs attention',
+        'attention_subtitle' => 'Things that are waiting for you.',
+        'pending_reviews' => 'Reviews to approve',
+        'unread_messages' => 'Unread messages',
+        'low_stock_subtitle' => 'Fewer than 5 in stock.',
+        'out_of_stock' => 'Sold out',
+        'view_all' => 'View all',
+        'quick_actions_hint' => 'Jump straight to a common task.',
+        'reports_link' => 'Reports',
+        'visitors_link' => 'Visitors',
+        'orders_link' => 'Orders',
+    ],
+    'reports' => [
+        'chart_hint' => 'Hover over or tab to a bar to see the day.',
+        'best' => 'Best',
+        'breakdown' => 'Breakdown',
+        'breakdown_subtitle' => 'Where the money in this period comes from and goes to.',
+    ],
+    'visitors' => [
+        'of_visitors' => 'of visitors',
+        'from_previous' => ':pct from the step before',
+        'share' => 'Share',
+        'chart_hint' => 'Hover over or tab to a bar to see the day.',
+    ],
+    'activity' => [
+        'reset' => 'Reset',
+        'open' => 'Open',
+        'results' => '{0} No changes|{1} 1 change|[2,*] :count changes',
+        'unknown' => 'Unknown',
+        'empty_filtered' => 'No changes match these filters.',
+    ],
+];

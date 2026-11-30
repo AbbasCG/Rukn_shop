@@ -81,7 +81,7 @@ class UserController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(User $user)
+    public function show(string $locale, User $user)
     {
         $user->load('orders');
         return view('admin.users.show', compact('user'));
