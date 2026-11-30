@@ -1,71 +1,56 @@
 @props(['currentLocale' => app()->getLocale()])
 
-<div class="relative" x-data="{ open: false }">
+@php
+    $locales = [
+        'nl' => 'Nederlands',
+        'ar' => 'العربية',
+        'en' => 'English',
+    ];
+@endphp
+
+<div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false">
     <button
+        type="button"
         @click="open = !open"
-        @keydown.escape.window="open = false"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-primary-dark hover:bg-primary-dark hover:text-white focus:outline-none focus:ring-2 focus:ring-primary-dark/20 transition-all duration-300"
+        :aria-expanded="open.toString()"
+        aria-haspopup="true"
+        class="inline-flex h-10 items-center gap-2 rounded-full px-3 text-primary-800 transition hover:bg-primary-800/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/60"
         title="{{ __('shop.language') }}"
     >
-        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
         </svg>
-        <span class="text-sm font-medium hidden sm:inline">
-            @if($currentLocale === 'ar')
-                العربية
-            @elseif($currentLocale === 'nl')
-                Nederlands
-            @else
-                English
-            @endif
-        </span>
-        <svg class="h-4 w-4 hidden sm:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        <span class="hidden text-sm font-medium sm:inline">{{ $locales[$currentLocale] ?? 'English' }}</span>
+        <span class="sr-only sm:hidden">{{ __('shop.language') }}</span>
+        <svg class="hidden h-4 w-4 transition-transform sm:inline" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
         </svg>
     </button>
 
     <div
         x-show="open"
         @click.outside="open = false"
-        x-transition
-        class="absolute end-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-primary-gray py-2 z-50"
+        x-transition.origin.top
+        class="absolute end-0 z-50 mt-2 w-48 rounded-2xl border border-primary-800/5 bg-white p-1.5 shadow-lift"
         style="display: none;"
     >
-        <a
-            href="{{ localizePath('nl') }}"
-            class="flex items-center gap-2 px-4 py-2 text-sm {{ $currentLocale === 'nl' ? 'bg-primary-dark text-white font-semibold' : 'text-primary-dark hover:bg-primary-dark hover:text-white' }} transition-all duration-200"
-        >
-            <span class="text-lg">🇳🇱</span>
-            <span>Nederlands</span>
-            @if($currentLocale === 'nl')
-                <svg class="h-4 w-4 ms-auto" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                </svg>
-            @endif
-        </a>
-        <a
-            href="{{ localizePath('ar') }}"
-            class="flex items-center gap-2 px-4 py-2 text-sm {{ $currentLocale === 'ar' ? 'bg-primary-dark text-white font-semibold' : 'text-primary-dark hover:bg-primary-dark hover:text-white' }} transition-all duration-200"
-        >
-            <span class="text-lg">🇸🇦</span>
-            <span>العربية</span>
-            @if($currentLocale === 'ar')
-                <svg class="h-4 w-4 ms-auto" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                </svg>
-            @endif
-        </a>
-        <a
-            href="{{ localizePath('en') }}"
-            class="flex items-center gap-2 px-4 py-2 text-sm {{ $currentLocale === 'en' ? 'bg-primary-dark text-white font-semibold' : 'text-primary-dark hover:bg-primary-dark hover:text-white' }} transition-all duration-200"
-        >
-            <span class="text-lg">🇬🇧</span>
-            <span>English</span>
-            @if($currentLocale === 'en')
-                <svg class="h-4 w-4 ms-auto" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                </svg>
-            @endif
-        </a>
+        @foreach ($locales as $code => $label)
+            <a
+                href="{{ localizePath($code) }}"
+                hreflang="{{ $code }}"
+                lang="{{ $code }}"
+                @if ($currentLocale === $code) aria-current="true" @endif
+                class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition {{ $currentLocale === $code ? 'bg-primary-800 font-semibold text-white' : 'text-primary-800 hover:bg-sand-100' }}"
+            >
+                <span class="inline-flex h-6 w-8 items-center justify-center rounded-md text-[11px] font-semibold uppercase {{ $currentLocale === $code ? 'bg-white/15' : 'bg-sand-100 text-primary-800/70' }}">{{ $code }}</span>
+                <span>{{ $label }}</span>
+                @if ($currentLocale === $code)
+                    <svg class="ms-auto h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                @endif
+            </a>
+        @endforeach
     </div>
 </div>

@@ -71,4 +71,32 @@ return [
         'confirm_button' => 'Account verwijderen',
         'cancel_button' => 'Annuleren',
     ],
+
+    // Accountoverzicht (redesign).
+    'eyebrow' => 'Mijn account',
+    'hello' => 'Hallo, :name',
+    'member_since' => 'Lid sinds :date',
+    'avatar_alt' => 'Profielfoto van :name',
+    'avatar_preview' => 'Nieuwe foto gekozen. Sla je wijzigingen op om hem te gebruiken.',
+    'nav' => [
+        'label' => 'Onderdelen van je account',
+        'personal' => 'Persoonlijke gegevens',
+        'address' => 'Adres',
+        'preferences' => 'Voorkeuren',
+        'password' => 'Wachtwoord',
+        'two_factor' => 'Verificatie in twee stappen',
+        'orders' => 'Mijn bestellingen',
+        'delete' => 'Account verwijderen',
+        'logout' => 'Uitloggen',
+    ],
+    'sections' => [
+        'personal_text' => 'Je naam, foto en hoe we je kunnen bereiken.',
+        'address_title' => 'Bezorgadres',
+        'address_text' => 'Hiermee vullen we het afrekenen alvast voor je in.',
+        'preferences_text' => 'Kies welke e-mails je wilt ontvangen.',
+        'orders_title' => 'Mijn bestellingen',
+        'orders_text' => 'Bekijk de status en details van al je bestellingen.',
+        'orders_cta' => 'Bekijk mijn bestellingen',
+        'danger_title' => 'Let op',
+    ],
 ];

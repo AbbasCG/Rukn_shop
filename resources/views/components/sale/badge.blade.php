@@ -7,5 +7,5 @@
     $label = $discount['upTo'] ? str_replace('%BADGE%', $badge, e(__('shop.sale.up_to', ['badge' => '%BADGE%']))) : $badge;
 @endphp
 @if ($discount['percent'] > 0)
-    <span {{ $attributes->merge(['class' => 'rounded-lg bg-red-700 px-2.5 py-1 text-xs font-bold text-white shadow-sm']) }}>{!! $label !!}</span>
+    <span {{ $attributes->merge(['class' => 'inline-flex items-center rounded-full bg-accent-400 px-3 py-1 text-[11px] font-bold tracking-wide text-white shadow-soft']) }}>{!! $label !!}</span>
 @endif

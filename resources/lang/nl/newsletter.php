@@ -61,4 +61,5 @@ return [
         'sending_started' => 'Het versturen naar :count abonnees is begonnen (:per_hour per uur).',
         'body_required' => 'Schrijf ook een tekst voor deze taal, of laat het onderwerp leeg.',
     ],
+    'browse_collections' => 'Bekijk de collecties',
 ];

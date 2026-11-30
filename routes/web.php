@@ -237,6 +237,22 @@ Route::prefix('{locale}')
             return view('faq');
         })->name('faq');
 
+        // Storefront information pages
+        Route::view('/shipping-returns', 'pages.shipping-returns')->name('shipping-returns');
+        Route::get('/size-guide', function () {
+            return view('pages.size-guide', ['rows' => \App\Models\SizeGuideRow::ordered()]);
+        })->name('size-guide');
+        Route::get('/collections', function () {
+            $categories = \App\Models\Category::query()
+                ->where('is_active', true)
+                ->withCount(['products' => fn ($query) => $query->where('is_active', true)])
+                ->orderBy('name')
+                ->get();
+
+            return view('pages.collections', compact('categories'));
+        })->name('collections');
+        Route::view('/bakhoor-guide', 'pages.bakhoor-guide')->name('bakhoor-guide');
+
         // Legal pages
         Route::get('/privacy-policy', function () {
             return view('legal.privacy-policy');

@@ -1,6 +1,7 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
+import { initMotion } from './motion';
 
 window.Alpine = Alpine;
 
@@ -373,3 +374,9 @@ Alpine.data('productOptions', (data) => ({
 }));
 
 Alpine.start();
+
+if (document.readyState === 'loading') {
+	document.addEventListener('DOMContentLoaded', initMotion);
+} else {
+	initMotion();
+}

@@ -1,93 +1,108 @@
 <x-app-layout :title="__('seo.orders_title')" :noindex="true">
-    <div class="min-h-screen flex flex-col max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-        <!-- Page Header -->
-        <div class="space-y-2 text-center sm:text-start">
-            <h1 class="text-4xl md:text-5xl font-bold text-primary-dark tracking-tight">{{ __('orders.title') }}</h1>
-            <p class="text-base md:text-lg text-neutral-600">{{ __('orders.subtitle') }}</p>
-        </div>
+    @php
+        $statusColors = [
+            'pending' => 'bg-amber-50 text-amber-800 ring-amber-200',
+            'paid' => 'bg-sand-100 text-primary-800 ring-oud-300',
+            'processing' => 'bg-sand-100 text-primary-800 ring-oud-300',
+            'shipped' => 'bg-accent-50 text-accent-700 ring-accent-200',
+            'delivered' => 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+            'cancelled' => 'bg-neutral-100 text-neutral-700 ring-neutral-200',
+            'refunded' => 'bg-rose-50 text-rose-800 ring-rose-200',
+        ];
+        $locale = app()->getLocale();
+        $orders->loadMissing('items.product');
+    @endphp
 
-        @if($orders->isEmpty())
-        <!-- Empty State -->
-        <div class="bg-white rounded-2xl shadow-sm border border-primary-gray/60 p-12 text-center">
-            <div class="w-24 h-24 mx-auto mb-6 bg-primary-gray/40 rounded-full flex items-center justify-center">
-                <svg class="w-12 h-12 text-primary-dark/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-9a2 2 0 012-2z" />
-                </svg>
-            </div>
-            <h2 class="text-2xl font-bold text-primary-dark mb-2">{{ __('orders.empty.title') }}</h2>
-            <p class="text-neutral-600 mb-8">{{ __('orders.empty.subtitle') }}</p>
-            <a
-                href="{{ r('products.index') }}"
-                class="inline-flex items-center px-8 py-3 bg-primary-dark text-white text-sm font-semibold rounded-xl hover:bg-primary-dark/90 transition transform hover:-translate-y-0.5 shadow-md hover:shadow-lg">
-                <svg class="w-5 h-5 me-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
-                </svg>
-                {{ __('orders.empty.button') }}
-            </a>
-        </div>
-        @else
-        <!-- Orders List -->
-        <div class="space-y-4 flex-1">
-            @foreach($orders as $order)
-            <div class="bg-white rounded-2xl shadow-sm border border-primary-gray/60 p-4 md:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 hover:shadow-md transition">
-                <div class="flex-1 space-y-2">
-                    <div class="flex flex-col md:flex-row md:items-center gap-4">
-                        <div>
-                            <h3 class="text-lg font-bold text-primary-dark">{{ __('orders.table.order_number') }} #{{ str_pad($order->id, 6, '0', STR_PAD_LEFT) }}</h3>
-                            <p class="text-sm text-neutral-600">{{ $order->created_at->format('F d, Y \a\t g:i A') }}</p>
+    <section class="relative overflow-hidden">
+        <div class="pattern-star absolute inset-x-0 top-0 h-64 opacity-50 [mask-image:linear-gradient(to_bottom,#000,transparent)]" aria-hidden="true"></div>
+
+        <div class="container-x relative max-w-5xl pb-20 pt-10 md:pb-28 md:pt-14">
+            <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="eyebrow">{{ __('orders.account.eyebrow') }}</p>
+                    <h1 class="display-md mt-3">{{ __('orders.title') }}</h1>
+                    <p class="mt-2 text-primary-800/60">{{ __('orders.subtitle') }}</p>
+                </div>
+                <a href="{{ r('profile.edit') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-primary-800/70 transition hover:text-primary-800">
+                    <svg class="h-4 w-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                    {{ __('orders.actions.back_to_profile') }}
+                </a>
+            </header>
+
+            @if($orders->isEmpty())
+                <div class="card relative mt-10 overflow-hidden px-6 py-16 text-center sm:px-12" data-reveal="up">
+                    <div class="pattern-star absolute inset-0 opacity-40" aria-hidden="true"></div>
+                    <div class="relative">
+                        <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-sand-100 text-oud-600">
+                            <svg class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l-1 12H6z" /></svg>
+                        </div>
+                        <h2 class="mt-6 font-heading text-2xl text-primary-800">{{ __('orders.empty.title') }}</h2>
+                        <p class="mx-auto mt-2 max-w-md text-primary-800/60">{{ __('orders.empty.subtitle') }}</p>
+                        <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                            <a href="{{ r('products.index') }}" class="btn-accent">{{ __('orders.empty.button') }}</a>
+                            <a href="{{ r('collections') }}" class="btn-secondary">{{ __('cart.page.browse_collections') }}</a>
                         </div>
                     </div>
-                    <p class="text-sm text-neutral-700"><span class="font-medium">{{ __('orders.table.total') }}:</span> {{ money($order->total) }}</p>
                 </div>
-
-                <div class="flex items-center gap-4">
-                    <!-- Status Badge -->
-                    <div>
+            @else
+                <ul class="mt-10 space-y-4" data-reveal-stagger="70">
+                    @foreach($orders as $order)
                         @php
-                        $statusColors = [
-                        'pending' => 'bg-amber-50 text-amber-800 border-amber-200',
-                        'paid' => 'bg-blue-50 text-blue-800 border-blue-200',
-                        'processing' => 'bg-blue-50 text-blue-800 border-blue-200',
-                        'shipped' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
-                        'delivered' => 'bg-green-100 text-green-800 border-green-300',
-                        'cancelled' => 'bg-rose-50 text-rose-800 border-rose-200',
-                        'refunded' => 'bg-rose-50 text-rose-800 border-rose-200',
-                        ];
-                        $statusClass = $statusColors[$order->status] ?? 'bg-gray-50 text-gray-800 border-gray-200';
+                            $statusClass = $statusColors[$order->status] ?? 'bg-neutral-100 text-neutral-700 ring-neutral-200';
+                            $count = (int) $order->items->sum('quantity');
+                            $thumbs = $order->items->take(3);
+                            $more = max(0, $order->items->count() - 3);
                         @endphp
-                        <span class="inline-block px-4 py-1.5 rounded-full text-sm font-semibold border {{ $statusClass }}">
-                            {{ __('orders.status.' . $order->status) }}
-                        </span>
-                    </div>
+                        <li data-reveal="up">
+                            <a href="{{ r('orders.show', $order) }}" class="card card-hover group flex flex-col gap-5 p-5 focus-visible:ring-2 focus-visible:ring-accent-400/60 sm:flex-row sm:items-center sm:p-6">
+                                <div class="flex shrink-0 -space-x-3 rtl:space-x-reverse" aria-hidden="true">
+                                    @forelse($thumbs as $item)
+                                        <img src="{{ $item->product?->primaryImageUrl() ?? asset(\App\Models\Product::FALLBACK_IMAGE) }}" alt="" loading="lazy"
+                                             class="h-16 w-14 rounded-xl bg-sand-100 object-cover ring-2 ring-white"
+                                             onerror="this.src='{{ asset(\App\Models\Product::FALLBACK_IMAGE) }}'">
+                                    @empty
+                                        <span class="flex h-16 w-14 items-center justify-center rounded-xl bg-sand-100 text-oud-500 ring-2 ring-white">
+                                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" /></svg>
+                                        </span>
+                                    @endforelse
+                                    @if($more > 0)
+                                        <span class="flex h-16 w-14 items-center justify-center rounded-xl bg-primary-800 text-xs font-semibold text-white ring-2 ring-white">{{ __('orders.account.more_items', ['count' => $more]) }}</span>
+                                    @endif
+                                </div>
 
-                    <!-- View Details Button -->
-                    <a
-                        href="{{ r('orders.show', $order) }}"
-                        class="inline-flex items-center px-4 py-2 text-sm font-semibold rounded-xl border border-neutral-300 text-neutral-800 hover:bg-neutral-100 transition whitespace-nowrap">
-                        {{ __('orders.actions.view_details') }}
-                        <svg class="w-4 h-4 ms-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
-                        </svg>
-                    </a>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                                        <h2 class="font-heading text-lg text-primary-800">{{ rtrim(__('orders.table.order_number'), ' #') }} <span dir="ltr">#{{ $order->number }}</span></h2>
+                                        <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 {{ $statusClass }}">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                                            {{ __('orders.status.' . $order->status) }}
+                                        </span>
+                                    </div>
+                                    <p class="mt-1.5 text-sm text-primary-800/60">
+                                        {{ __('orders.account.placed_on', ['date' => $order->created_at->locale($locale)->isoFormat('D MMMM YYYY')]) }}
+                                        @if($count > 0) · {{ trans_choice('cart.page.items_count', $count, ['count' => $count]) }}@endif
+                                    </p>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-6 border-t border-primary-800/5 pt-4 sm:border-0 sm:pt-0">
+                                    <p class="text-end">
+                                        <span class="block text-xs text-primary-800/50">{{ __('orders.table.total') }}</span>
+                                        <span class="font-heading text-lg text-primary-800">{{ money($order->total) }}</span>
+                                    </p>
+                                    <span class="inline-flex items-center gap-2 text-sm font-semibold text-primary-800 transition-colors group-hover:text-accent-500">
+                                        {{ __('orders.actions.view_details') }}
+                                        <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" /></svg>
+                                    </span>
+                                </div>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <div class="mt-10">
+                    {{ $orders->links() }}
                 </div>
-            </div>
-            @endforeach
+            @endif
         </div>
-
-        <!-- Pagination -->
-        <div class="mt-12">
-            {{ $orders->links() }}
-        </div>
-
-        <!-- Back to Account -->
-        <div class="text-center pt-8 border-t border-neutral-200 pb-4">
-            <a href="{{ r('profile.edit') }}" class="inline-flex items-center text-primary-dark hover:text-primary-dark/70 font-semibold transition">
-                <svg class="w-5 h-5 me-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
-                </svg>
-                {{ __('orders.actions.back_to_profile') }}
-            </a>
-        </div>
-        @endif
-    </div>
+    </section>
 </x-app-layout>

@@ -164,4 +164,8 @@ return [
         'kvk' => 'KvK-nummer',
     ],
     'checkout_notice' => 'Door je bestelling te plaatsen ga je akkoord met onze :terms. Je kunt binnen :days dagen na ontvangst herroepen (:form).',
+
+    // Gedeeld door de vernieuwde juridische pagina's
+    'page_eyebrow' => 'Juridisch',
+    'toc_title' => 'Op deze pagina',
 ];

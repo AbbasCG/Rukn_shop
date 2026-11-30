@@ -60,4 +60,7 @@ return [
         'rejected' => 'The review will not be shown.',
         'deleted' => 'The review was deleted.',
     ],
+    'page' => [
+        'eyebrow' => 'Share your experience',
+    ],
 ];

@@ -1,85 +1,71 @@
-@php($who = ['name' => config('shop.business.name'), 'email' => config('shop.contact_email')])
+@php
+    $who = ['name' => config('shop.business.name'), 'email' => config('shop.contact_email')];
+    $sections = [];
+    foreach (range(1, 10) as $n) {
+        $sections["terms-$n"] = __("legal.terms.section_{$n}_title");
+    }
+    $h2 = 'font-heading text-2xl md:text-3xl text-primary-800 mb-4';
+@endphp
 <x-app-layout :title="__('seo.terms_title')" :description="__('seo.terms_description')">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-        <!-- Header -->
-        <section class="rounded-3xl bg-gradient-to-br from-primary-light to-white p-10 text-start">
-            <h1 class="text-4xl font-bold text-primary-dark">{{ __('legal.terms.title') }}</h1>
-            <p class="mt-2 text-sm text-primary-dark/70">{{ __('legal.terms.last_updated') }}: {{ \Carbon\Carbon::parse('2026-11-26')->locale(app()->getLocale())->isoFormat('D MMMM YYYY') }}</p>
-        </section>
+    @include('legal.partials.hero', [
+        'title' => __('legal.terms.title'),
+        'meta' => __('legal.terms.last_updated') . ': ' . \Carbon\Carbon::parse('2026-11-26')->locale(app()->getLocale())->isoFormat('D MMMM YYYY'),
+    ])
 
-        <!-- Content -->
-        <section class="bg-white rounded-3xl shadow-xl border border-primary-gray/50 p-8 space-y-6 text-start">
-            <!-- Introduction -->
-            <div class="pb-6 border-b border-primary-gray/30">
-                <p class="text-primary-dark/80 leading-relaxed">{{ policy_text('legal.terms.intro', $who) }}</p>
-            </div>
+    <div class="container-x py-12 md:py-16">
+        <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+            @include('legal.partials.toc', ['sections' => $sections])
 
-            <!-- Section 1 -->
-            <div>
-                <h2 class="text-2xl font-semibold text-primary-dark mb-3">{{ __('legal.terms.section_1_title') }}</h2>
-                <p class="text-primary-dark/80 leading-relaxed">{{ __('legal.terms.section_1_content') }}</p>
-            </div>
+            <article class="min-w-0 card space-y-12 p-6 text-start leading-[1.85] text-primary-800/80 sm:p-10 md:p-12 lg:col-span-8 xl:col-span-9">
+                <!-- Introduction -->
+                <div class="border-b border-primary-800/10 pb-10 text-lg text-primary-800/85">
+                    <p>{{ policy_text('legal.terms.intro', $who) }}</p>
+                </div>
 
-            <!-- Section 2 -->
-            <div>
-                <h2 class="text-2xl font-semibold text-primary-dark mb-3">{{ __('legal.terms.section_2_title') }}</h2>
-                <p class="text-primary-dark/80 leading-relaxed">{{ policy_text('legal.terms.section_2_content', $who + ['vat' => \App\Support\Vat::rateLabel()]) }}</p>
-            </div>
+                <section id="terms-1" class="scroll-mt-28">
+                    <h2 class="{{ $h2 }}">{{ __('legal.terms.section_1_title') }}</h2>
+                    <p>{{ __('legal.terms.section_1_content') }}</p>
+                </section>
 
-            <!-- Section 3 -->
-            <div>
-                <h2 class="text-2xl font-semibold text-primary-dark mb-3">{{ __('legal.terms.section_3_title') }}</h2>
-                <p class="text-primary-dark/80 leading-relaxed">{{ policy_text('legal.terms.section_3_content', $who) }}</p>
-            </div>
+                <section id="terms-2" class="scroll-mt-28">
+                    <h2 class="{{ $h2 }}">{{ __('legal.terms.section_2_title') }}</h2>
+                    <p>{{ policy_text('legal.terms.section_2_content', $who + ['vat' => \App\Support\Vat::rateLabel()]) }}</p>
+                </section>
 
-            <!-- Section 4 -->
-            <div>
-                <h2 class="text-2xl font-semibold text-primary-dark mb-3">{{ __('legal.terms.section_4_title') }}</h2>
-                <p class="text-primary-dark/80 leading-relaxed">{{ policy_text('legal.terms.section_4_content') }}</p>
-            </div>
+                <section id="terms-3" class="scroll-mt-28">
+                    <h2 class="{{ $h2 }}">{{ __('legal.terms.section_3_title') }}</h2>
+                    <p>{{ policy_text('legal.terms.section_3_content', $who) }}</p>
+                </section>
 
-            <!-- Section 5 -->
-            <div>
-                <h2 class="text-2xl font-semibold text-primary-dark mb-3">{{ __('legal.terms.section_5_title') }}</h2>
-                <p class="text-primary-dark/80 leading-relaxed">{{ policy_text('legal.terms.section_5_content', $who) }}</p>
-                <p class="mt-3"><a href="{{ r('withdrawal-form') }}" class="font-semibold text-primary-dark underline underline-offset-4">{{ __('footer.links.withdrawal') }}</a></p>
-            </div>
+                <section id="terms-4" class="scroll-mt-28">
+                    <h2 class="{{ $h2 }}">{{ __('legal.terms.section_4_title') }}</h2>
+                    <p>{{ policy_text('legal.terms.section_4_content') }}</p>
+                </section>
 
-            <!-- Section 6 -->
-            <div>
-                <h2 class="text-2xl font-semibold text-primary-dark mb-3">{{ __('legal.terms.section_6_title') }}</h2>
-                <p class="text-primary-dark/80 leading-relaxed">{{ policy_text('legal.terms.section_6_content', $who) }}</p>
-            </div>
+                <section id="terms-5" class="scroll-mt-28">
+                    <h2 class="{{ $h2 }}">{{ __('legal.terms.section_5_title') }}</h2>
+                    <p>{{ policy_text('legal.terms.section_5_content', $who) }}</p>
+                    <p class="mt-5">
+                        <a href="{{ r('withdrawal-form') }}" class="inline-flex items-center gap-2 rounded-full border border-primary-800/15 bg-sand-50 px-5 py-2.5 text-sm font-semibold text-primary-800 transition hover:border-accent-400 hover:text-accent-500">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>
+                            {{ __('footer.links.withdrawal') }}
+                        </a>
+                    </p>
+                </section>
 
-            <!-- Section 7 -->
-            <div>
-                <h2 class="text-2xl font-semibold text-primary-dark mb-3">{{ __('legal.terms.section_7_title') }}</h2>
-                <p class="text-primary-dark/80 leading-relaxed">{{ policy_text('legal.terms.section_7_content', $who) }}</p>
-            </div>
-
-            <!-- Section 8 -->
-            <div>
-                <h2 class="text-2xl font-semibold text-primary-dark mb-3">{{ __('legal.terms.section_8_title') }}</h2>
-                <p class="text-primary-dark/80 leading-relaxed">{{ policy_text('legal.terms.section_8_content', $who) }}</p>
-            </div>
-
-            <!-- Section 9 -->
-            <div>
-                <h2 class="text-2xl font-semibold text-primary-dark mb-3">{{ __('legal.terms.section_9_title') }}</h2>
-                <p class="text-primary-dark/80 leading-relaxed">{{ policy_text('legal.terms.section_9_content', $who) }}</p>
-            </div>
-
-            <!-- Section 10 -->
-            <div>
-                <h2 class="text-2xl font-semibold text-primary-dark mb-3">{{ __('legal.terms.section_10_title') }}</h2>
-                <p class="text-primary-dark/80 leading-relaxed">{{ policy_text('legal.terms.section_10_content', $who) }}</p>
-            </div>
-        </section>
+                @foreach (range(6, 10) as $n)
+                    <section id="terms-{{ $n }}" class="scroll-mt-28">
+                        <h2 class="{{ $h2 }}">{{ __("legal.terms.section_{$n}_title") }}</h2>
+                        <p>{{ policy_text("legal.terms.section_{$n}_content", $who) }}</p>
+                    </section>
+                @endforeach
+            </article>
+        </div>
 
         <!-- Back to Home -->
-        <div class="text-center">
-            <a href="{{ r('home') }}" class="inline-flex items-center gap-2 text-primary-dark hover:text-primary-dark/70 transition-colors duration-300">
-                <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="mt-12 text-center">
+            <a href="{{ r('home') }}" class="inline-flex items-center gap-2 font-semibold text-primary-800 transition-colors hover:text-accent-500">
+                <svg class="h-5 w-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
                 <span>{{ __('Back to Home') }}</span>

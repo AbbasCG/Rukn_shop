@@ -39,4 +39,13 @@ return [
     'value_secure_desc_online' => 'Betaal online met iDEAL, creditcard en meer op een beveiligde pagina van Mollie.',
     'value_secure_title_both' => 'Betaal zoals jij wilt',
     'value_secure_desc_both' => 'Betaal online met iDEAL, creditcard en meer, of bij bezorging.',
+
+    // Vernieuwde pagina (hero, verhaalblokken, waarden)
+    'hero_read_story' => 'Lees ons verhaal',
+    'story_eyebrow' => 'Wie we zijn',
+    'story_image_alt' => 'Abaya\'s en een elektrische mabkhara van Rukn',
+    'name_eyebrow' => 'Onze naam',
+    'name_title' => 'Rukn betekent "hoek"',
+    'name_text' => 'Elk huis heeft een favoriete hoek: een rustige plek waar je kiest wat je aantrekt en waar de geur van bakhoor blijft hangen. Daar komt onze naam vandaan.',
+    'values_eyebrow' => 'Waar we voor staan',
 ];

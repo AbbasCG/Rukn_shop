@@ -60,4 +60,7 @@ return [
         'rejected' => 'De review wordt niet getoond.',
         'deleted' => 'De review is verwijderd.',
     ],
+    'page' => [
+        'eyebrow' => 'Deel je ervaring',
+    ],
 ];

@@ -35,4 +35,21 @@ return [
 
     'still_need_help' => 'هل ما زلت بحاجة إلى مساعدة؟',
     'contact_us' => 'اتصل بنا',
+
+    'eyebrow' => 'مركز المساعدة',
+    'search_label' => 'ابحثي في الأسئلة',
+    'search_placeholder' => 'ابحثي، مثلاً «إرجاع» أو «شحن»',
+    'categories_label' => 'المواضيع',
+    'categories' => [
+        'all' => 'كل الأسئلة',
+        'delivery' => 'الشحن والطلبات',
+        'returns' => 'الإرجاع والتعديل',
+        'payment' => 'الدفع',
+        'help' => 'التواصل',
+    ],
+    'no_results' => 'لا توجد أسئلة تطابق بحثك.',
+    'clear_search' => 'عرض كل الأسئلة',
+    'shipping_returns_text' => 'التكلفة ومدة التوصيل وطريقة إرجاع الطلب.',
+    'size_guide_text' => 'اعثري على طول العباية المناسب لطولك.',
+    'still_need_help_text' => 'راسلينا ويسعدنا مساعدتك.',
 ];

@@ -1,243 +1,132 @@
 <x-app-layout :title="__('seo.profile_title')" :noindex="true">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div class="max-w-3xl mx-auto">
-            @if(session('status') === 'profile-updated')
-            <div class="mb-6 px-4 py-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">
-                {{ __('profile.status') }}
-            </div>
-            @endif
+    @php
+        $showTwoFactor = $user->canAccessAdmin();
+        $firstName = \Illuminate\Support\Str::of($user->name)->trim()->explode(' ')->first() ?: $user->name;
 
-            <div class="bg-white rounded-2xl shadow p-8 space-y-8">
-                <div class="space-y-2">
-                    <h1 class="text-2xl font-semibold text-primary-dark">{{ __('profile.title') }}</h1>
-                    <p class="text-sm text-neutral-600">{{ __('profile.subtitle') }}</p>
-                </div>
+        $sections = array_filter([
+            ['id' => 'personal', 'label' => __('profile.nav.personal'), 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7.5 8.5a7.5 7.5 0 0 1 15 0'],
+            ['id' => 'address', 'label' => __('profile.nav.address'), 'icon' => 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'],
+            ['id' => 'preferences', 'label' => __('profile.nav.preferences'), 'icon' => 'M4 7h10M18 7h2M4 17h4M12 17h8M16 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM10 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'],
+            ['id' => 'change-password', 'label' => __('profile.nav.password'), 'icon' => 'M6.5 10.5h11a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19v-7a1.5 1.5 0 0 1 1.5-1.5Zm2-0V7.5a3.5 3.5 0 0 1 7 0v3'],
+            $showTwoFactor ? ['id' => 'two-factor', 'label' => __('profile.nav.two_factor'), 'icon' => 'M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Zm-3 9 2 2 4-4'] : null,
+            ['id' => 'delete-account', 'label' => __('profile.nav.delete'), 'icon' => 'M5 7h14M10 11v6M14 11v6M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M9.5 7V4.5h5V7'],
+        ]);
+    @endphp
 
-                <form method="post" action="{{ r('profile.update') }}" enctype="multipart/form-data" class="space-y-8">
-                    @csrf
-                    @method('patch')
+    {{-- Account header --}}
+    <section class="relative isolate overflow-hidden border-b border-primary-800/5 bg-sand-100/60">
+        <div class="absolute inset-0 -z-10 pattern-star opacity-60" aria-hidden="true"></div>
+        <div class="absolute -top-24 end-[-6rem] -z-10 h-72 w-72 rounded-full bg-oud-300/25 blur-3xl" aria-hidden="true"></div>
 
-                    <div class="flex items-center gap-4">
-                        <div class="w-20 h-20 rounded-full bg-primary-gray flex items-center justify-center overflow-hidden text-primary-dark text-xl font-semibold">
-                            @if($user->avatar)
-                            <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="w-full h-full object-cover">
-                            @else
-                            <span>{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-                            @endif
-                        </div>
-                        <div class="space-y-2">
-                            <p class="text-sm text-neutral-700">{{ __('profile.avatar.label') }}</p>
-                            <label class="inline-flex items-center px-4 py-2 bg-primary-dark text-white text-sm font-semibold rounded-lg cursor-pointer hover:bg-primary-dark/90 transition">
-                                {{ __('profile.avatar.button') }}
-                                <input type="file" name="avatar" accept="image/*" class="hidden">
-                            </label>
-                            @error('avatar')
-                            <p class="text-red-600 text-sm">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="block text-sm font-medium text-primary-dark mb-1" for="name">{{ __('profile.labels.full_name') }}</label>
-                            <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required autocomplete="name" placeholder="{{ __('profile.placeholders.full_name') }}" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition">
-                            @error('name')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-primary-dark mb-1" for="email">{{ __('profile.labels.email_address') }}</label>
-                            <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required autocomplete="email" placeholder="{{ __('profile.placeholders.email_address') }}" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition">
-                            @error('email')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-primary-dark mb-1" for="phone">{{ __('profile.labels.phone') }}</label>
-                            <input id="phone" name="phone" type="text" value="{{ old('phone', $user->phone) }}" placeholder="{{ __('profile.placeholders.phone') }}" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition">
-                            @error('phone')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-primary-dark mb-1" for="customer_type">{{ __('profile.labels.customer_type') }}</label>
-                            <select id="customer_type" name="customer_type" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition">
-                                <option value="" @selected(old('customer_type', $user->customer_type) === null)>{{ __('profile.options.select_type') }}</option>
-                                <option value="personal" @selected(old('customer_type', $user->customer_type) === 'personal')>{{ __('profile.options.personal') }}</option>
-                                <option value="business" @selected(old('customer_type', $user->customer_type) === 'business')>{{ __('profile.options.business') }}</option>
-                            </select>
-                            @error('customer_type')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="block text-sm font-medium text-primary-dark mb-1" for="address_line1">{{ __('profile.labels.address_line_1') }}</label>
-                            <input id="address_line1" name="address_line1" type="text" value="{{ old('address_line1', $user->address_line1 ?? $user->address) }}" placeholder="{{ __('profile.placeholders.address_line_1') }}" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition">
-                            @error('address_line1')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-primary-dark mb-1" for="address_line2">{{ __('profile.labels.address_line_2') }}</label>
-                            <input id="address_line2" name="address_line2" type="text" value="{{ old('address_line2', $user->address_line2) }}" placeholder="{{ __('profile.placeholders.address_line_2') }}" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition">
-                            @error('address_line2')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-primary-dark mb-1" for="postal_code">{{ __('profile.labels.postal_code') }}</label>
-                            <input id="postal_code" name="postal_code" type="text" value="{{ old('postal_code', $user->postal_code) }}" placeholder="{{ __('profile.placeholders.postal_code') }}" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition">
-                            @error('postal_code')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-primary-dark mb-1" for="city">{{ __('profile.labels.city') }}</label>
-                            <input id="city" name="city" type="text" value="{{ old('city', $user->city) }}" placeholder="{{ __('profile.placeholders.city') }}" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition">
-                            @error('city')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-primary-dark mb-1" for="country">{{ __('profile.labels.country') }}</label>
-                            <input id="country" name="country" type="text" value="{{ old('country', $user->country) }}" placeholder="{{ __('profile.placeholders.country') }}" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition">
-                            @error('country')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="md:col-span-2 bg-primary-gray rounded-xl px-4 py-4 border border-neutral-200">
-                            <h3 class="text-sm font-semibold text-primary-dark mb-3">{{ __('profile.preferences.title') }}</h3>
-                            <div class="flex items-center gap-3">
-                                <input type="checkbox" id="newsletter_opt_in" name="newsletter_opt_in" value="1" @checked(old('newsletter_opt_in', $user->newsletter_opt_in)) class="h-4 w-4 rounded border-neutral-300 text-primary-dark focus:ring-primary-dark/40">
-                                <label for="newsletter_opt_in" class="text-sm text-neutral-700">{{ __('profile.preferences.newsletter') }}</label>
-                            </div>
-                            @error('newsletter_opt_in')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-                            <div class="flex items-center gap-3 mt-3">
-                                <input type="checkbox" id="cart_reminders" name="cart_reminders" value="1" @checked(old('cart_reminders', $user->cart_reminders)) class="h-4 w-4 rounded border-neutral-300 text-primary-dark focus:ring-primary-dark/40">
-                                <label for="cart_reminders" class="text-sm text-neutral-700">{{ __('cart_reminders.profile_label') }}</label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-3">
-                        <button type="submit" class="inline-flex items-center px-6 py-2.5 bg-primary-dark text-white font-semibold rounded-lg hover:bg-primary-dark/90 transition">{{ __('profile.actions.save_changes') }}</button>
-                        <a href="{{ r('profile.edit') }}" class="inline-flex items-center px-4 py-2 border border-neutral-300 text-sm font-medium rounded-lg text-neutral-700 hover:border-primary-dark hover:text-primary-dark transition">{{ __('profile.actions.cancel') }}</a>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <div class="max-w-5xl mx-auto mt-8 grid gap-6 md:grid-cols-2">
-            <div class="bg-white rounded-2xl shadow p-6 space-y-6">
-                <div>
-                    <h3 class="text-lg font-semibold text-primary-dark">{{ __('profile.password.title') }}</h3>
-                    <p class="text-sm text-neutral-600">{{ __('profile.password.subtitle') }}</p>
-                </div>
-                <form method="post" action="{{ r('password.update') }}" class="space-y-4">
-                    @csrf
-                    @method('put')
-
-                    <div>
-                        <label for="update_password_current_password" class="block text-sm font-medium text-primary-dark mb-1">{{ __('profile.password.current_label') }}</label>
-                        <input id="update_password_current_password" name="current_password" type="password" autocomplete="current-password" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition" />
-                        <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-2" />
-                    </div>
-
-                    <div>
-                        <label for="update_password_password" class="block text-sm font-medium text-primary-dark mb-1">{{ __('profile.password.new_label') }}</label>
-                        <input id="update_password_password" name="password" type="password" autocomplete="new-password" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition" />
-                        <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
-                    </div>
-
-                    <div>
-                        <label for="update_password_password_confirmation" class="block text-sm font-medium text-primary-dark mb-1">{{ __('profile.password.confirm_label') }}</label>
-                        <input id="update_password_password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition" />
-                        <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-2" />
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <button class="inline-flex items-center px-5 py-2.5 bg-primary-dark text-white text-sm font-semibold rounded-lg hover:bg-primary-dark/90 transition">{{ __('profile.actions.save_password') }}</button>
-                        @if (session('status') === 'password-updated')
-                        <span class="text-sm text-emerald-700">{{ __('profile.password.updated') }}</span>
+        <div class="container-x flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between md:py-14">
+            <div class="flex items-center gap-5" data-reveal="up">
+                <div class="relative h-16 w-16 shrink-0 sm:h-20 sm:w-20">
+                    <div class="absolute -inset-1.5 rounded-full border border-oud-400/50" aria-hidden="true"></div>
+                    <div class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-primary-800 font-heading text-2xl text-primary-50">
+                        @if ($user->avatar)
+                            <img src="{{ $user->avatarUrl() }}" alt="" class="h-full w-full object-cover">
+                        @else
+                            <span aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                         @endif
                     </div>
-                </form>
+                </div>
+                <div class="min-w-0">
+                    <p class="eyebrow">{{ __('profile.eyebrow') }}</p>
+                    <h1 class="mt-2 truncate font-heading text-3xl text-primary-800 sm:text-4xl">{{ __('profile.hello', ['name' => $firstName]) }}</h1>
+                    <p class="mt-1 text-sm text-primary-800/60">
+                        {{ __('profile.subtitle') }}
+                        @if ($user->created_at)
+                            <span class="whitespace-nowrap">· {{ __('profile.member_since', ['date' => $user->created_at->translatedFormat('F Y')]) }}</span>
+                        @endif
+                    </p>
+                </div>
             </div>
 
-            <div class="bg-white rounded-2xl shadow p-6 space-y-4">
-                <div>
-                    <h3 class="text-lg font-semibold text-primary-dark">{{ __('profile.delete.title') }}</h3>
-                    <p class="text-sm text-neutral-600">{{ __('profile.delete.subtitle') }}</p>
-                </div>
-                <x-danger-button
-                    x-data=""
-                    x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')">{{ __('profile.actions.delete_account') }}</x-danger-button>
+            <a href="{{ r('orders.index') }}" class="btn-secondary btn-sm self-start sm:self-auto" data-reveal="up" data-reveal-delay="120">
+                {{ __('profile.sections.orders_cta') }}
+                <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+        </div>
+    </section>
 
-                <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-                    <form method="post" action="{{ r('profile.destroy') }}" class="p-6 space-y-4">
-                        @csrf
-                        @method('delete')
+    <div class="container-x py-10 md:py-14"
+        x-data="{
+            active: 'personal',
+            init() {
+                if (! ('IntersectionObserver' in window)) return;
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach((e) => { if (e.isIntersecting) this.active = e.target.id });
+                }, { rootMargin: '-30% 0px -60% 0px' });
+                document.querySelectorAll('[data-account-section]').forEach((el) => io.observe(el));
+            }
+        }">
+        <div class="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
 
-                        <h4 class="text-lg font-semibold text-primary-dark">{{ __('profile.delete.confirm_title') }}</h4>
-                        <p class="text-sm text-neutral-600">{{ __('profile.delete.confirm_message') }}</p>
+            {{-- Section navigation: chips on mobile, sticky sidebar on desktop --}}
+            <aside class="lg:sticky lg:top-28 lg:self-start">
+                <nav aria-label="{{ __('profile.nav.label') }}" class="-mx-4 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:overflow-visible lg:px-0">
+                    <ul class="flex gap-2 lg:flex-col lg:gap-1">
+                        @foreach ($sections as $section)
+                            <li class="shrink-0">
+                                <a href="#{{ $section['id'] }}"
+                                    class="flex items-center gap-3 whitespace-nowrap rounded-full border px-4 py-2.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/60 lg:rounded-2xl lg:border-transparent"
+                                    :class="active === '{{ $section['id'] }}' ? 'border-primary-800 bg-primary-800 text-primary-50 lg:shadow-soft' : 'border-primary-800/10 bg-white text-primary-800/75 hover:text-primary-800 lg:bg-transparent lg:hover:bg-white'"
+                                    :aria-current="active === '{{ $section['id'] }}' ? 'true' : null">
+                                    <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $section['icon'] }}" /></svg>
+                                    {{ $section['label'] }}
+                                </a>
+                            </li>
+                        @endforeach
+                        <li class="shrink-0 lg:mt-3 lg:border-t lg:border-primary-800/10 lg:pt-3">
+                            <a href="{{ r('orders.index') }}" class="flex items-center gap-3 whitespace-nowrap rounded-full border border-primary-800/10 bg-white px-4 py-2.5 text-sm font-medium text-primary-800/75 transition hover:text-primary-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/60 lg:rounded-2xl lg:border-transparent lg:bg-transparent lg:hover:bg-white">
+                                <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0" /></svg>
+                                {{ __('profile.nav.orders') }}
+                            </a>
+                        </li>
+                        <li class="shrink-0">
+                            <form method="POST" action="{{ r('logout') }}">
+                                @csrf
+                                <button type="submit" class="flex w-full items-center gap-3 whitespace-nowrap rounded-full border border-primary-800/10 bg-white px-4 py-2.5 text-start text-sm font-medium text-primary-800/75 transition hover:text-accent-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/60 lg:rounded-2xl lg:border-transparent lg:bg-transparent lg:hover:bg-white">
+                                    <svg class="h-[18px] w-[18px] shrink-0 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4" /></svg>
+                                    {{ __('profile.nav.logout') }}
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
 
+            {{-- Section cards --}}
+            <div class="min-w-0 space-y-6">
+                @if (session('status') === 'profile-updated')
+                    <x-auth-session-status :status="__('profile.status')" />
+                @endif
+
+                @include('profile.partials.update-profile-information-form')
+
+                @include('profile.partials.update-password-form')
+
+                @if ($showTwoFactor)
+                    @include('profile.partials.two-factor-form')
+                @endif
+
+                {{-- Orders shortcut --}}
+                <section class="relative isolate overflow-hidden rounded-3xl bg-primary-800 p-6 text-primary-50 sm:p-8" aria-labelledby="orders-title">
+                    <div class="absolute inset-0 -z-10 pattern-star opacity-40" aria-hidden="true"></div>
+                    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <label for="password" class="block text-sm font-medium text-primary-dark mb-1">{{ __('profile.delete.password_label') }}</label>
-                            <input id="password" name="password" type="password" class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition" />
-                            <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
+                            <h2 id="orders-title" class="font-heading text-2xl text-white">{{ __('profile.sections.orders_title') }}</h2>
+                            <p class="mt-1 text-sm text-primary-50/70">{{ __('profile.sections.orders_text') }}</p>
                         </div>
+                        <a href="{{ r('orders.index') }}" class="btn-light shrink-0">
+                            {{ __('profile.sections.orders_cta') }}
+                            <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                        </a>
+                    </div>
+                </section>
 
-                        <div class="flex justify-end gap-3">
-                            <x-secondary-button x-on:click="$dispatch('close')">{{ __('profile.delete.cancel_button') }}</x-secondary-button>
-                            <x-danger-button>{{ __('profile.delete.confirm_button') }}</x-danger-button>
-                        </div>
-                    </form>
-                </x-modal>
+                @include('profile.partials.delete-user-form')
             </div>
         </div>
-
-        @if ($user->canAccessAdmin())
-            @php($twoFactorPending = \App\Support\TwoFactor::pending('enable'))
-            <div id="two-factor" class="max-w-5xl mx-auto mt-6 bg-white rounded-2xl shadow p-6 space-y-4 scroll-mt-28">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h3 class="text-lg font-semibold text-primary-dark">{{ __('two_factor.settings.title') }}</h3>
-                        <p class="text-sm text-neutral-600">{{ __('two_factor.settings.subtitle') }}</p>
-                    </div>
-                    @if ($user->usesTwoFactor())
-                        <span class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">{{ __('two_factor.settings.on_since', ['date' => $user->two_factor_enabled_at->translatedFormat('j F Y')]) }}</span>
-                    @else
-                        <span class="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">{{ __('two_factor.settings.off') }}</span>
-                    @endif
-                </div>
-
-                @if (session('two_factor_status'))
-                    <p class="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700 border border-emerald-100">{{ session('two_factor_status') }}</p>
-                @endif
-
-                @if ($user->usesTwoFactor())
-                    <form method="POST" action="{{ r('two-factor.disable') }}" class="flex flex-wrap items-end gap-3">
-                        @csrf
-                        @method('DELETE')
-                        <div class="flex-1 min-w-[14rem]">
-                            <label for="two_factor_password" class="block text-sm font-medium text-primary-dark mb-1">{{ __('two_factor.settings.password_to_disable') }}</label>
-                            <input id="two_factor_password" name="password" type="password" autocomplete="current-password" required class="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:ring-primary-dark/20 focus:border-primary-dark transition">
-                        </div>
-                        <button type="submit" class="inline-flex items-center px-5 py-2.5 border border-red-200 text-red-700 text-sm font-semibold rounded-lg hover:bg-red-50 transition">{{ __('two_factor.settings.disable') }}</button>
-                    </form>
-                    <x-input-error :messages="$errors->twoFactor->get('password')" class="mt-1" />
-                @elseif ($twoFactorPending && (int) $twoFactorPending['user_id'] === $user->id)
-                    <p class="text-sm text-neutral-700">{{ __('two_factor.settings.enter_code', ['email' => $user->email]) }}</p>
-                    <form method="POST" action="{{ r('two-factor.confirm') }}" class="flex flex-wrap items-end gap-3">
-                        @csrf
-                        <div>
-                            <label for="two_factor_code" class="block text-sm font-medium text-primary-dark mb-1">{{ __('two_factor.challenge.code_label') }}</label>
-                            <input id="two_factor_code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required dir="ltr" class="w-40 rounded-lg border border-neutral-300 px-4 py-2.5 text-center text-lg tracking-[0.3em] focus:ring-primary-dark/20 focus:border-primary-dark transition">
-                        </div>
-                        <button type="submit" class="inline-flex items-center px-5 py-2.5 bg-primary-dark text-white text-sm font-semibold rounded-lg hover:bg-primary-dark/90 transition">{{ __('two_factor.settings.confirm') }}</button>
-                    </form>
-                    <div class="flex flex-wrap gap-4 text-sm">
-                        <form method="POST" action="{{ r('two-factor.start') }}">@csrf<button type="submit" class="underline underline-offset-4 text-neutral-600 hover:text-primary-dark">{{ __('two_factor.challenge.resend') }}</button></form>
-                        <form method="POST" action="{{ r('two-factor.cancel') }}">@csrf<button type="submit" class="text-neutral-600 hover:text-primary-dark">{{ __('two_factor.settings.cancel') }}</button></form>
-                    </div>
-                    <x-input-error :messages="$errors->twoFactor->get('code')" class="mt-1" />
-                @else
-                    <p class="text-sm text-neutral-700">{{ __('two_factor.settings.explain', ['email' => $user->email]) }}</p>
-                    <form method="POST" action="{{ r('two-factor.start') }}">
-                        @csrf
-                        <button type="submit" class="inline-flex items-center px-5 py-2.5 bg-primary-dark text-white text-sm font-semibold rounded-lg hover:bg-primary-dark/90 transition">{{ __('two_factor.settings.enable') }}</button>
-                    </form>
-                    <x-input-error :messages="$errors->twoFactor->get('code')" class="mt-1" />
-                @endif
-            </div>
-        @endif
     </div>
 </x-app-layout>

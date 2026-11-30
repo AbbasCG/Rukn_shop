@@ -71,4 +71,32 @@ return [
         'confirm_button' => 'Delete Account',
         'cancel_button' => 'Cancel',
     ],
+
+    // Account dashboard (redesign).
+    'eyebrow' => 'My account',
+    'hello' => 'Hello, :name',
+    'member_since' => 'Member since :date',
+    'avatar_alt' => 'Profile photo of :name',
+    'avatar_preview' => 'New photo selected. Save your changes to use it.',
+    'nav' => [
+        'label' => 'Account sections',
+        'personal' => 'Personal details',
+        'address' => 'Address',
+        'preferences' => 'Preferences',
+        'password' => 'Password',
+        'two_factor' => 'Two-step verification',
+        'orders' => 'My orders',
+        'delete' => 'Delete account',
+        'logout' => 'Log out',
+    ],
+    'sections' => [
+        'personal_text' => 'Your name, photo and how we can reach you.',
+        'address_title' => 'Delivery address',
+        'address_text' => 'We use this to fill in checkout for you.',
+        'preferences_text' => 'Choose which emails you would like to receive.',
+        'orders_title' => 'My orders',
+        'orders_text' => 'See the status and details of every order you placed.',
+        'orders_cta' => 'View my orders',
+        'danger_title' => 'Danger zone',
+    ],
 ];

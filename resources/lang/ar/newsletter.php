@@ -61,4 +61,5 @@ return [
         'sending_started' => 'بدأ الإرسال إلى :count مشتركاً (:per_hour في الساعة).',
         'body_required' => 'اكتب نصاً لهذه اللغة أيضاً، أو اترك عنوانها فارغاً.',
     ],
+    'browse_collections' => 'تصفّح المجموعات',
 ];
