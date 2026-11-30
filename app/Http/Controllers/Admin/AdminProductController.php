@@ -25,6 +25,7 @@ class AdminProductController extends Controller
             'q' => ['nullable', 'string', 'max:120'],
             'category' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', 'in:active,inactive'],
+            'stock' => ['nullable', 'in:in_stock,low,out'],
             'sort' => ['nullable', 'in:newest,price_asc,price_desc,name'],
             'price_min' => ['nullable', 'numeric', 'min:0'],
             'price_max' => ['nullable', 'numeric', 'min:0'],
@@ -66,6 +67,16 @@ class AdminProductController extends Controller
             $query->where('is_active', $validated['status'] === 'active');
         }
 
+        // Stock levels, using the same "low" threshold as the new-order email.
+        // products.stock is the sum of the variants for products with sizes/colours.
+        $lowStockThreshold = max(1, (int) config('shop.order_notifications.low_stock_threshold', 5));
+        match ($validated['stock'] ?? null) {
+            'in_stock' => $query->where('stock', '>=', $lowStockThreshold),
+            'low' => $query->where('stock', '>', 0)->where('stock', '<', $lowStockThreshold),
+            'out' => $query->where('stock', '<=', 0),
+            default => null,
+        };
+
         if (isset($validated['price_min'])) {
             $query->where('price', '>=', $validated['price_min']);
         }
@@ -92,7 +103,7 @@ class AdminProductController extends Controller
         $products = $query->paginate(12)->appends($request->query());
         $categories = Category::select('id', 'name', 'slug')->orderBy('name')->get();
 
-        return view('admin.products.index', compact('products', 'categories'));
+        return view('admin.products.index', compact('products', 'categories', 'lowStockThreshold'));
     }
 
     /**
