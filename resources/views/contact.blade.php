@@ -31,7 +31,7 @@
                                 </span>
                                 <span class="min-w-0">
                                     <span class="block text-sm font-semibold text-primary-800">{{ __('contact.info.email_label') }}</span>
-                                    <span class="block truncate text-sm text-primary-800/70 group-hover:text-accent-500" dir="ltr">{{ $email }}</span>
+                                    <span class="block truncate text-sm text-primary-800/70 group-hover:text-accent-500">{{ $email }}</span>
                                     <span class="mt-1 block text-xs text-primary-800/50">{{ __('contact.methods.email_note') }}</span>
                                 </span>
                             </a>
@@ -58,7 +58,7 @@
                                 </span>
                                 <span class="min-w-0">
                                     <span class="block text-sm font-semibold text-primary-800">{{ __('contact.info.phone_label') }}</span>
-                                    <span class="block text-sm text-primary-800/70" dir="ltr">{{ __('contact.info.phone_value') }}</span>
+                                    <span class="block text-sm text-primary-800/70">{{ __('contact.info.phone_value') }}</span>
                                     <span class="mt-1 block text-xs text-primary-800/50">{{ __('contact.info.opening_hours_label') }}: {{ __('contact.info.opening_hours_value') }}</span>
                                 </span>
                             </div>
