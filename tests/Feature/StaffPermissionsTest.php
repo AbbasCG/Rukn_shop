@@ -203,4 +203,14 @@ class StaffPermissionsTest extends TestCase
         $this->artisan('cart:send-reminders');
         Mail::assertNotQueued(\App\Mail\CartReminder::class);
     }
+
+    public function test_owner_can_open_a_user_detail_page(): void
+    {
+        $customer = User::factory()->create(['role' => 'customer', 'name' => 'Customer Sara']);
+
+        $this->actingAs($this->owner)
+            ->get(route('admin.users.show', ['locale' => 'en', 'user' => $customer]))
+            ->assertOk()
+            ->assertSee('Customer Sara');
+    }
 }

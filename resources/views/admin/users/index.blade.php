@@ -3,187 +3,174 @@
 @section('content')
 @php
     $userDeleteActionTemplate = route('admin.users.destroy', ['locale' => app()->getLocale(), 'user' => '__USER__']);
+
+    $roleCounts = \App\Models\User::query()->selectRaw('role, count(*) as total')->groupBy('role')->pluck('total', 'role');
+    $totalUsers = (int) $roleCounts->sum();
+    $adminUsers = (int) (($roleCounts['admin'] ?? 0) + ($roleCounts['staff'] ?? 0));
+    $normalUsers = (int) ($roleCounts['customer'] ?? 0);
+
+    // Orders per user on this page, in one query.
+    $orderCounts = \App\Models\Order::query()
+        ->whereIn('user_id', $users->pluck('id'))
+        ->selectRaw('user_id, count(*) as total')->groupBy('user_id')
+        ->pluck('total', 'user_id');
+
+    $currentRole = request('role');
+    $search = request('q');
+    $rolePills = ['admin' => 'pill-gold', 'staff' => 'pill-accent', 'customer' => 'pill-neutral'];
+    $permissionTotal = count(\App\Models\User::PERMISSIONS);
 @endphp
 
-<div x-data="{ 
-    deleteModalOpen: false, 
-    deleteUserId: null, 
-    deleteUserName: '' 
-}" @keydown.escape="deleteModalOpen = false" class="w-full max-w-7xl mx-auto space-y-6">
-    
-    <!-- Header Section -->
-    <div class="flex items-center justify-between">
+<div x-data="{ deleteModalOpen: false, deleteUserId: null, deleteUserName: '' }" @keydown.escape="deleteModalOpen = false" class="admin-page">
+
+    {{-- Header --}}
+    <div class="admin-header">
         <div>
-            <h1 class="text-3xl font-bold text-primary-dark">{{ __('admin.users.index.title') }}</h1>
-            <p class="text-sm text-primary-dark/60 mt-1">{{ __('admin.users.index.subtitle') }}</p>
+            <h1 class="admin-title">{{ __('admin.users.index.title') }}</h1>
+            <p class="admin-subtitle">{{ __('admin_people.users.subtitle') }}</p>
         </div>
-        <a 
-            href="{{ r('admin.users.create') }}"
-            class="px-4 py-2 bg-primary-dark text-white font-medium rounded-lg hover:bg-primary-dark/90 transition-all duration-300">
-            + {{ __('admin.users.actions.create_user') }}
+        <a href="{{ r('admin.users.create') }}" class="btn-accent btn-sm">
+            @include('admin.partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4'])
+            {{ __('admin.users.actions.create_user') }}
         </a>
     </div>
 
-    <!-- Search & Filter Toolbar -->
-    <form method="GET" class="bg-white rounded-xl shadow-lg p-6 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <!-- Search Input -->
-            <div>
-                <label for="q" class="block text-sm font-medium text-primary-dark mb-2">{{ __('admin.users.index.filters.search') }}</label>
-                <input 
-                    type="text"
-                    id="q"
-                    name="q"
-                    value="{{ request('q') }}"
-                    placeholder="{{ __('admin.users.index.filters.search_placeholder') }}"
-                    class="w-full px-4 py-2 rounded-lg border border-primary-gray bg-white text-primary-dark placeholder-primary-dark/40 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:border-primary-dark hover:border-primary-dark/50">
-            </div>
-
-            <!-- Role Filter -->
-            <div>
-                <label for="role" class="block text-sm font-medium text-primary-dark mb-2">{{ __('admin.users.index.filters.role') }}</label>
-                <select 
-                    id="role"
-                    name="role"
-                    class="w-full px-4 py-2 rounded-lg border border-primary-gray bg-white text-primary-dark transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:border-primary-dark hover:border-primary-dark/50">
-                    <option value="">{{ __('admin.users.index.filters.all_roles') }}</option>
-                    @foreach (['admin', 'staff', 'customer'] as $role)
-                        <option value="{{ $role }}" @selected(request('role') === $role)>{{ __('staff.roles.' . $role) }}</option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="flex gap-2">
-            <button 
-                type="submit"
-                class="px-4 py-2 bg-primary-dark text-white font-medium rounded-lg hover:bg-primary-dark/90 transition-all duration-300">
-                {{ __('admin.users.actions.search') }}
-            </button>
-            <a 
-                href="{{ r('admin.users.index') }}"
-                class="px-4 py-2 bg-white border border-primary-gray text-primary-dark font-medium rounded-lg hover:bg-primary-dark/5 transition-all duration-300">
-                {{ __('admin.users.actions.reset') }}
-            </a>
-        </div>
-    </form>
-
-    <!-- User Statistics Cards -->
-    @php
-        $totalUsers = \App\Models\User::count();
-        $adminUsers = \App\Models\User::whereIn('role', ['admin', 'staff'])->count();
-        $normalUsers = \App\Models\User::where('role', 'customer')->count();
-    @endphp
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <!-- Total Users Card -->
-        <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-primary-dark/60">{{ __('admin.users.stats.total') }}</p>
-                    <p class="text-3xl font-bold text-primary-dark mt-2">{{ $totalUsers }}</p>
-                    <p class="text-xs text-primary-dark/50 mt-1">{{ __('admin.users.stats.active_accounts') }}</p>
-                </div>
-                <div class="bg-primary-dark/10 rounded-full p-3">
-                    <svg class="w-7 h-7 text-primary-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18 20a3 3 0 00-3-3H9a3 3 0 00-3 3m12 0h3v-1a3 3 0 00-2.2-2.9M18 20H6m-3 0v-1a3 3 0 012.2-2.9M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 2a2 2 0 11-4 0 2 2 0 014 0zM7 9a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
+    {{-- Stats --}}
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3" data-reveal="up" data-reveal-stagger="60">
+        @foreach ([
+            ['label' => __('admin.users.stats.total'), 'value' => $totalUsers, 'hint' => __('admin.users.stats.active_accounts'), 'icon' => 'users'],
+            ['label' => __('admin.users.stats.admin'), 'value' => $adminUsers, 'hint' => __('admin.users.stats.admin_accounts'), 'icon' => 'shield-check'],
+            ['label' => __('admin.users.stats.regular'), 'value' => $normalUsers, 'hint' => __('admin.users.stats.customer_accounts'), 'icon' => 'shopping-bag'],
+        ] as $stat)
+            <div class="stat-card">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="stat-label">{{ $stat['label'] }}</p>
+                        <p class="stat-value">{{ number_format($stat['value']) }}</p>
+                        <p class="mt-1 text-xs text-primary-800/50">{{ $stat['hint'] }}</p>
+                    </div>
+                    <span class="stat-icon">@include('admin.partials.icon', ['name' => $stat['icon'], 'class' => 'h-5 w-5'])</span>
                 </div>
             </div>
-        </div>
-
-        <!-- Admin Users Card -->
-        <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-primary-dark/60">{{ __('admin.users.stats.admin') }}</p>
-                    <p class="text-3xl font-bold text-primary-dark mt-2">{{ $adminUsers }}</p>
-                    <p class="text-xs text-primary-dark/50 mt-1">{{ __('admin.users.stats.admin_accounts') }}</p>
-                </div>
-                <div class="bg-primary-dark/10 rounded-full p-3">
-                    <svg class="w-7 h-7 text-primary-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <!-- Normal Users Card -->
-        <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-primary-dark/60">{{ __('admin.users.stats.regular') }}</p>
-                    <p class="text-3xl font-bold text-primary-dark mt-2">{{ $normalUsers }}</p>
-                    <p class="text-xs text-primary-dark/50 mt-1">{{ __('admin.users.stats.customer_accounts') }}</p>
-                </div>
-                <div class="bg-primary-dark/10 rounded-full p-3">
-                    <svg class="w-7 h-7 text-primary-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.856-1.487M15 10a3 3 0 11-6 0 3 3 0 016 0zM18 20a6 6 0 00-12 0v2h12v-2z"/>
-                    </svg>
-                </div>
-            </div>
-        </div>
+        @endforeach
     </div>
 
-    <!-- Users Table Card -->
-    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-        <!-- Table -->
-        @if($users->count() > 0)
-            <div class="overflow-x-auto">
-                <table class="w-full">
+    {{-- Filters --}}
+    <div class="admin-toolbar md:justify-between">
+        <nav class="segmented max-w-full overflow-x-auto" aria-label="{{ __('admin.users.index.filters.role') }}">
+            @foreach (['' => __('admin_people.users.all'), 'admin' => __('staff.roles.admin'), 'staff' => __('staff.roles.staff'), 'customer' => __('staff.roles.customer')] as $value => $label)
+                @php $count = $value === '' ? $totalUsers : (int) ($roleCounts[$value] ?? 0); @endphp
+                <a href="{{ r('admin.users.index', array_filter(['role' => $value, 'q' => $search], fn ($v) => filled($v))) }}"
+                   class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
+                   @if ((string) $currentRole === $value) aria-current="page" @endif>
+                    {{ $label }}
+                    <span class="rounded-md bg-primary-800/5 px-1.5 text-[11px] tabular-nums text-primary-800/60">{{ $count }}</span>
+                </a>
+            @endforeach
+        </nav>
+
+        <form method="GET" class="flex w-full gap-2 md:w-auto" role="search">
+            @if ($currentRole)<input type="hidden" name="role" value="{{ $currentRole }}">@endif
+            <label for="q" class="sr-only">{{ __('admin.users.index.filters.search') }}</label>
+            <div class="relative flex-1 md:w-72">
+                <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-primary-800/40">
+                    @include('admin.partials.icon', ['name' => 'search', 'class' => 'h-4 w-4'])
+                </span>
+                <input type="search" id="q" name="q" value="{{ $search }}" placeholder="{{ __('admin_people.users.search_placeholder') }}" class="admin-input ps-9">
+            </div>
+            <button type="submit" class="btn-primary btn-sm h-[42px] rounded-xl px-4">{{ __('admin.users.actions.search') }}</button>
+            @if (filled($search) || filled($currentRole))
+                <a href="{{ r('admin.users.index') }}" class="btn-ghost btn-sm h-[42px] rounded-xl px-3">{{ __('admin.users.actions.reset') }}</a>
+            @endif
+        </form>
+    </div>
+
+    {{-- Table --}}
+    <div class="admin-card overflow-hidden">
+        <div class="admin-card-header">
+            <h2 class="admin-card-title">{{ trans_choice('admin_people.users.results', $users->total(), ['count' => number_format($users->total())]) }}</h2>
+        </div>
+
+        @if ($users->count() > 0)
+            <div class="admin-table-wrap">
+                <table class="admin-table">
                     <thead>
-                        <tr class="border-b border-primary-gray bg-primary-dark/5">
-                            <th class="text-start py-4 px-6 text-sm font-semibold text-primary-dark">{{ __('admin.users.table.user_id') }}</th>
-                            <th class="text-start py-4 px-6 text-sm font-semibold text-primary-dark">{{ __('admin.users.table.name') }}</th>
-                            <th class="text-start py-4 px-6 text-sm font-semibold text-primary-dark">{{ __('admin.users.table.email') }}</th>
-                            <th class="text-start py-4 px-6 text-sm font-semibold text-primary-dark">{{ __('admin.users.table.role') }}</th>
-                            <th class="text-start py-4 px-6 text-sm font-semibold text-primary-dark">{{ __('admin.users.table.created_at') }}</th>
-                            <th class="text-end py-4 px-6 text-sm font-semibold text-primary-dark">{{ __('admin.users.table.actions') }}</th>
+                        <tr>
+                            <th>{{ __('admin_people.users.col_user') }}</th>
+                            <th>{{ __('admin.users.table.role') }}</th>
+                            <th>{{ __('admin_people.users.col_access') }}</th>
+                            <th class="text-end">{{ __('admin_people.users.col_orders') }}</th>
+                            <th>{{ __('admin_people.users.col_joined') }}</th>
+                            <th class="relative text-end"><span class="sr-only">{{ __('admin.users.table.actions') }}</span></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($users as $user)
-                            <tr class="border-b border-primary-gray/30 hover:bg-primary-dark/5 transition-colors duration-200">
-                                <td class="py-4 px-6">
-                                    <span class="text-sm font-semibold text-primary-dark">#{{ str_pad($user->id, 4, '0', STR_PAD_LEFT) }}</span>
-                                </td>
-                                <td class="py-4 px-6">
-                                    <span class="text-sm font-medium text-primary-dark">{{ $user->name }}</span>
-                                </td>
-                                <td class="py-4 px-6">
-                                    <span class="text-sm text-primary-dark/70">{{ $user->email }}</span>
-                                </td>
-                                <td class="py-4 px-6">
-                                    @if($user->role === 'admin')
-                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-primary-dark text-white border border-primary-dark/30">
-                                            {{ __('staff.roles.admin') }}
+                        @foreach ($users as $user)
+                            @php
+                                $isSelf = $user->is(auth()->user());
+                                $permissions = collect($user->permissions ?? []);
+                                $avatar = $user->avatarUrl();
+                            @endphp
+                            <tr>
+                                <td>
+                                    <a href="{{ route('admin.users.show', ['locale' => app()->getLocale(), 'user' => $user]) }}" class="group flex min-w-[14rem] items-center gap-3">
+                                        @if ($avatar)
+                                            <img src="{{ $avatar }}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover">
+                                        @else
+                                            <span @class([
+                                                'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
+                                                'bg-oud-300/25 text-oud-600' => $user->role === 'admin',
+                                                'bg-accent-50 text-accent-600' => $user->role === 'staff',
+                                                'bg-sand-100 text-primary-800/70' => ! in_array($user->role, ['admin', 'staff'], true),
+                                            ])>{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                                        @endif
+                                        <span class="min-w-0">
+                                            <span class="flex items-center gap-2 font-medium text-primary-800 group-hover:text-accent-600">
+                                                <bdi class="truncate">{{ $user->name }}</bdi>
+                                                @if ($isSelf)<span class="pill pill-info">{{ __('admin_people.users.you') }}</span>@endif
+                                            </span>
+                                            <span class="block truncate text-xs text-primary-800/55" dir="ltr">{{ $user->email }}</span>
                                         </span>
-                                    @elseif($user->role === 'staff')
-                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300" title="{{ collect($user->permissions ?? [])->map(fn ($p) => __('staff.permissions.' . $p))->join(', ') }}">
-                                            {{ __('staff.roles.staff') }}
-                                        </span>
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="pill {{ $rolePills[$user->role] ?? 'pill-neutral' }}">{{ __('staff.roles.' . $user->role) }}</span>
+                                </td>
+                                <td>
+                                    @if ($user->role === 'admin')
+                                        <span class="text-xs font-medium text-oud-600">{{ __('admin_people.users.full_access') }}</span>
+                                    @elseif ($user->role === 'staff')
+                                        @if ($permissions->isEmpty())
+                                            <span class="text-xs text-primary-800/45">{{ __('admin_people.users.no_sections') }}</span>
+                                        @else
+                                            <div class="flex max-w-xs flex-wrap gap-1" title="{{ $permissions->map(fn ($p) => __('staff.permissions.' . $p))->join(', ') }}">
+                                                @foreach ($permissions->take(3) as $permission)
+                                                    <span class="rounded-md bg-sand-100 px-1.5 py-0.5 text-[11px] font-medium text-primary-800/70">{{ __('staff.permissions.' . $permission) }}</span>
+                                                @endforeach
+                                                @if ($permissions->count() > 3)
+                                                    <span class="rounded-md bg-accent-50 px-1.5 py-0.5 text-[11px] font-medium text-accent-600">{{ __('admin_people.users.more', ['count' => $permissions->count() - 3]) }}</span>
+                                                @endif
+                                            </div>
+                                        @endif
                                     @else
-                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-neutral-200 text-neutral-700 border border-neutral-300">
-                                            {{ __('staff.roles.customer') }}
-                                        </span>
+                                        <span class="text-xs text-primary-800/45">{{ __('admin_people.users.no_admin_access') }}</span>
                                     @endif
                                 </td>
-                                <td class="py-4 px-6">
-                                    <span class="text-sm text-primary-dark/70">{{ $user->created_at->translatedFormat('M d, Y') }}</span>
-                                </td>
-                                <td class="py-4 px-6">
-                                    <div class="flex items-center justify-end gap-2">
-                                        <a 
-                                            href="{{ route('admin.users.edit', ['locale' => app()->getLocale(), 'user' => $user]) }}"
-                                            class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary-dark text-white hover:bg-primary-dark/90 transition-all duration-300">
-                                            {{ __('admin.users.actions.edit') }}
+                                <td class="text-end tabular-nums">{{ (int) ($orderCounts[$user->id] ?? 0) ?: '—' }}</td>
+                                <td class="whitespace-nowrap text-primary-800/65">{{ $user->created_at?->translatedFormat('j M Y') }}</td>
+                                <td>
+                                    <div class="flex items-center justify-end gap-1">
+                                        <a href="{{ route('admin.users.edit', ['locale' => app()->getLocale(), 'user' => $user]) }}" class="icon-btn"
+                                           title="{{ __('admin.users.actions.edit') }}" aria-label="{{ __('admin.users.actions.edit') }}: {{ $user->name }}">
+                                            @include('admin.partials.icon', ['name' => 'pencil', 'class' => 'h-4 w-4'])
                                         </a>
-                                        <button 
-                                            type="button"
-                                            @click="deleteModalOpen = true; deleteUserId = '{{ $user->id }}'; deleteUserName = @js($user->name);"
-                                            class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700 transition-all duration-300">
-                                            {{ __('admin.users.actions.delete') }}
-                                        </button>
+                                        @unless ($isSelf)
+                                            <button type="button" class="icon-btn-danger"
+                                                    title="{{ __('admin.users.actions.delete') }}" aria-label="{{ __('admin.users.actions.delete') }}: {{ $user->name }}"
+                                                    @click="deleteModalOpen = true; deleteUserId = '{{ $user->id }}'; deleteUserName = @js($user->name);">
+                                                @include('admin.partials.icon', ['name' => 'trash', 'class' => 'h-4 w-4'])
+                                            </button>
+                                        @endunless
                                     </div>
                                 </td>
                             </tr>
@@ -192,86 +179,60 @@
                 </table>
             </div>
 
-            <!-- Pagination -->
-            <div class="bg-primary-dark/5 px-6 py-4 border-t border-primary-gray">
-                {{ $users->links() }}
-            </div>
+            @if ($users->hasPages())
+                <div class="border-t border-primary-800/[0.06] px-5 py-4">
+                    {{ $users->links() }}
+                </div>
+            @endif
         @else
-            <!-- Empty State -->
-            <div class="flex flex-col items-center justify-center py-16 px-6">
-                <svg class="w-16 h-16 text-primary-dark/20 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.856-1.487M15 10a3 3 0 11-6 0 3 3 0 016 0zM18 20a6 6 0 00-12 0v2h12v-2z"/>
-                </svg>
-                <p class="text-lg font-medium text-primary-dark mb-2">{{ __('admin.users.empty.title') }}</p>
-                <p class="text-sm text-primary-dark/60 text-center mb-6">{{ __('admin.users.empty.subtitle') }}</p>
-                <a 
-                    href="{{ r('admin.users.create') }}"
-                    class="px-4 py-2 bg-primary-dark text-white font-medium rounded-lg hover:bg-primary-dark/90 transition-all duration-300">
-                    {{ __('admin.users.actions.create_first') }}
-                </a>
+            <div class="empty-state">
+                <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-sand-100 text-primary-800/50">
+                    @include('admin.partials.icon', ['name' => 'users', 'class' => 'h-7 w-7'])
+                </span>
+                <p class="text-base font-semibold text-primary-800">{{ __('admin.users.empty.title') }}</p>
+                <p class="max-w-sm text-sm">{{ __('admin_people.users.empty_hint') }}</p>
+                <div class="mt-2 flex flex-wrap justify-center gap-2">
+                    @if (filled($search) || filled($currentRole))
+                        <a href="{{ r('admin.users.index') }}" class="btn-ghost btn-sm">{{ __('admin.users.actions.reset') }}</a>
+                    @endif
+                    <a href="{{ r('admin.users.create') }}" class="btn-accent btn-sm">{{ __('admin.users.actions.create_user') }}</a>
+                </div>
             </div>
         @endif
     </div>
 
-    <!-- Delete Confirmation Modal -->
-    <div 
-        x-show="deleteModalOpen" 
-        @click.self="deleteModalOpen = false"
-        x-transition:enter="transition ease-out duration-200"
-        x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100"
-        x-transition:leave="transition ease-in duration-150"
-        x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0"
-        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-        style="display: none;"
-    >
-        <div 
-            @click.stop
-            x-transition:enter="transition ease-out duration-300"
-            x-transition:enter-start="opacity-0 scale-95"
-            x-transition:enter-end="opacity-100 scale-100"
-            x-transition:leave="transition ease-in duration-200"
-            x-transition:leave-start="opacity-100 scale-100"
-            x-transition:leave-end="opacity-0 scale-95"
-            class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-6"
-        >
-            <div>
-                <h3 class="text-2xl font-bold text-primary-dark">{{ __('admin.users.delete_modal.title') }}</h3>
+    {{-- Delete confirmation --}}
+    <div x-show="deleteModalOpen" @click.self="deleteModalOpen = false" x-transition.opacity
+         class="fixed inset-0 z-50 flex items-center justify-center bg-primary-900/50 p-4 backdrop-blur-sm" style="display: none;"
+         role="dialog" aria-modal="true" aria-labelledby="delete-user-title">
+        <div @click.stop x-show="deleteModalOpen"
+             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
+             class="w-full max-w-md space-y-5 rounded-2xl bg-white p-6 shadow-lift">
+            <div class="flex items-start gap-4">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                    @include('admin.partials.icon', ['name' => 'trash', 'class' => 'h-5 w-5'])
+                </span>
+                <div>
+                    <h3 id="delete-user-title" class="text-lg font-semibold text-primary-800">{{ __('admin.users.delete_modal.title') }}</h3>
+                    <p class="mt-1 text-sm text-primary-800/65">
+                        {{ __('admin.users.delete_modal.message') }} <span class="font-semibold text-primary-800" x-text="deleteUserName"></span>? {{ __('admin.users.delete_modal.cannot_undo') }}
+                    </p>
+                </div>
             </div>
 
-            <div class="space-y-2">
-                <p class="text-sm text-neutral-600">
-                    {{ __('admin.users.delete_modal.message') }} <span class="font-semibold text-primary-dark" x-text="deleteUserName"></span>? {{ __('admin.users.delete_modal.cannot_undo') }}
-                </p>
-            </div>
-
-            <div class="flex items-center gap-3 pt-4">
-                <button 
-                    type="button"
-                    @click="deleteModalOpen = false"
-                    class="flex-1 px-4 py-2.5 rounded-lg border border-neutral-300 text-neutral-700 font-semibold text-sm hover:bg-neutral-50 transition-all duration-200">
-                    {{ __('admin.users.actions.cancel') }}
-                </button>
-                <form 
-                    :action="'{{ $userDeleteActionTemplate }}'.replace('__USER__', deleteUserId)"
-                    method="POST" 
-                    style="display: none;"
-                    @keydown.enter.window="if (deleteModalOpen) this.submit()"
-                    id="deleteUserForm"
-                >
-                    @csrf
-                    @method('DELETE')
-                </form>
-                <button 
-                    type="button"
-                    @click="document.getElementById('deleteUserForm').submit(); deleteModalOpen = false;"
-                    class="flex-1 px-4 py-2.5 rounded-lg bg-red-600 text-white font-semibold text-sm hover:bg-red-700 transition-all duration-200 active:scale-95">
+            <form :action="'{{ $userDeleteActionTemplate }}'.replace('__USER__', deleteUserId)" method="POST" style="display: none;"
+                  @keydown.enter.window="if (deleteModalOpen) this.submit()" id="deleteUserForm">
+                @csrf
+                @method('DELETE')
+            </form>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" @click="deleteModalOpen = false" class="btn-ghost btn-sm">{{ __('admin.users.actions.cancel') }}</button>
+                <button type="button" @click="document.getElementById('deleteUserForm').submit(); deleteModalOpen = false;" class="btn-danger btn-sm">
                     {{ __('admin.users.actions.delete') }}
                 </button>
             </div>
         </div>
     </div>
-
 </div>
 @endsection

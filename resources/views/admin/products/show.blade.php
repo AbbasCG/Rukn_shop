@@ -1,96 +1,163 @@
 @extends('layouts.admin', ['title' => __('admin.products.show.title')])
 
 @section('content')
-<div x-data="{ deleteModalOpen: false }" @keydown.escape="deleteModalOpen = false" class="max-w-5xl mx-auto">
-    <div class="flex items-center justify-between mb-4">
-        <h2 class="text-2xl font-semibold text-primary-800 dark:text-primary-800">{{ $product->name }}</h2>
-        <div class="flex items-center gap-2">
-            <a href="{{ route('admin.products.edit', ['locale' => app()->getLocale(), 'product' => $product]) }}" class="px-4 py-2 bg-primary-800 text-white rounded-lg hover:bg-primary-700 active:bg-primary-900 transition-all\">{{ __('admin.products.actions.edit') }}</a>
-            <button
-                type="button"
-                @click="deleteModalOpen = true"
-                class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700 transition-all duration-300"
-            >
-                {{ __('admin.products.actions.delete') }}
-            </button>
-        </div>
-    </div>
+@php
+    $variantCount = $product->variants()->count();
+    $waitingCount = $product->stockNotifications()->whereNull('notified_at')->count();
+    $shopUrl = route('products.show', ['locale' => app()->getLocale(), 'product' => $product]);
+@endphp
+<div x-data="{ deleteModalOpen: false }" @keydown.escape="deleteModalOpen = false" class="admin-page">
+    <a href="{{ r('admin.products.index') }}" class="inline-flex items-center gap-1.5 text-sm text-primary-800/60 hover:text-primary-800">
+        @include('admin.partials.icon', ['name' => 'arrow-left', 'class' => 'h-4 w-4 rtl:rotate-180'])
+        {{ __('admin_catalog.back_to_products') }}
+    </a>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-white dark:bg-white rounded-xl p-4 shadow border border-neutral-200 dark:border-neutral-300">
-            <img src="{{ $product->primaryImageUrl() }}" class="w-full rounded-lg" alt="{{ $product->name }}" onerror="this.src='{{ asset(\App\Models\Product::FALLBACK_IMAGE) }}'">
-        </div>
-        <div class="bg-white dark:bg-white rounded-xl p-4 shadow border border-neutral-200 dark:border-neutral-300 space-y-3 text-primary-800 dark:text-primary-800">
-            <p><span class="font-semibold">{{ __('admin.products.show.fields.price') }}:</span> {{ money($product->price) }}</p>
-            <p><span class="font-semibold">{{ __('admin.products.show.fields.stock') }}:</span> {{ $product->stock }}</p>
-            <p><span class="font-semibold">{{ __('admin.products.show.fields.category') }}:</span> {{ $product->category->display_name ?? '-' }}</p>
-            <p><span class="font-semibold">{{ __('admin.products.show.fields.status') }}:</span> 
-                <span class="px-2 py-1 text-xs rounded-full font-medium {{ $product->is_active ? 'bg-success-light/20 text-success dark:bg-success-light/20 dark:text-success-dark' : 'bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300' }}">
-                    {{ $product->is_active ? __('admin.products.status.active') : __('admin.products.status.hidden') }}
-                </span>
-            </p>
-            <p class="text-sm font-semibold text-primary-800 dark:text-primary-800 border-t border-neutral-200 dark:border-neutral-300 pt-3">{{ __('admin.products.show.fields.short_description') }}</p>
-            <p class="text-sm text-primary-600 dark:text-primary-600 border-t border-neutral-200 dark:border-neutral-300 pt-3">{{ $product->short_description }}</p>
-            <p class="text-sm font-semibold text-primary-800 dark:text-primary-800">{{ __('admin.products.show.fields.long_description') }}</p>
-            <p class="text-sm text-primary-600 dark:text-primary-600">{{ $product->long_description }}</p>
-        </div>
-    </div>
-
-    <!-- Delete Confirmation Modal -->
-    <div 
-        x-show="deleteModalOpen" 
-        @click.self="deleteModalOpen = false"
-        x-transition:enter="transition ease-out duration-200"
-        x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100"
-        x-transition:leave="transition ease-in duration-150"
-        x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0"
-        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-        style="display: none;"
-    >
-        <div 
-            @click.stop
-            x-transition:enter="transition ease-out duration-300"
-            x-transition:enter-start="opacity-0 scale-95"
-            x-transition:enter-end="opacity-100 scale-100"
-            x-transition:leave="transition ease-in duration-200"
-            x-transition:leave-start="opacity-100 scale-100"
-            x-transition:leave-end="opacity-0 scale-95"
-            class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-6"
-        >
-            <div>
-                <h3 class="text-2xl font-bold text-primary-dark">{{ __('admin.products.delete_modal.title') }}</h3>
-            </div>
-            <div class="space-y-2">
-                <p class="text-sm text-neutral-600">
-                    {{ __('admin.products.delete_modal.message') }} <span class="font-semibold text-primary-dark">{{ $product->name }}</span>?
+    {{-- Summary header --}}
+    <section class="admin-card overflow-hidden">
+        <div class="flex flex-col gap-6 p-5 sm:flex-row sm:items-start">
+            <img src="{{ $product->primaryImageUrl() }}" alt="{{ $product->name }}"
+                 class="aspect-square w-full shrink-0 rounded-2xl border border-primary-800/[0.06] bg-sand-100 object-cover sm:w-40"
+                 onerror="this.src='{{ asset(\App\Models\Product::FALLBACK_IMAGE) }}'">
+            <div class="min-w-0 flex-1 space-y-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    @if ($product->is_active)
+                        <span class="pill pill-success">{{ __('admin.products.status.active') }}</span>
+                    @else
+                        <span class="pill pill-neutral">{{ __('admin.products.status.hidden') }}</span>
+                    @endif
+                    @if ($product->saleIsRunning())
+                        <span class="pill pill-accent">{{ __('admin.sale.badge') }}</span>
+                    @endif
+                    <span class="text-xs text-primary-800/50">{{ $product->category->display_name ?? '—' }}</span>
+                </div>
+                <h1 class="admin-title">{{ $product->name }}</h1>
+                @if ($product->short_description)
+                    <p class="max-w-2xl text-sm leading-relaxed text-primary-800/70">{{ $product->short_description }}</p>
+                @endif
+                <p class="flex min-w-0 items-center gap-1.5 text-xs text-primary-800/50">
+                    @include('admin.partials.icon', ['name' => 'link', 'class' => 'h-3.5 w-3.5 shrink-0'])
+                    <a href="{{ $shopUrl }}" target="_blank" rel="noopener" dir="ltr" class="truncate font-mono hover:text-accent-600">{{ $shopUrl }}</a>
                 </p>
             </div>
-            <div class="flex items-center gap-3 pt-4">
-                <button 
-                    type="button"
-                    @click="deleteModalOpen = false"
-                    class="flex-1 px-4 py-2.5 rounded-lg border border-neutral-300 text-neutral-700 font-semibold text-sm hover:bg-neutral-50 transition-all duration-200">
-                    {{ __('admin.products.actions.cancel') }}
-                </button>
-                <form
-                    action="{{ route('admin.products.destroy', ['locale' => app()->getLocale(), 'product' => $product]) }}"
-                    method="POST"
-                    style="display: none;"
-                    id="deleteProductForm"
-                >
-                    @csrf
-                    @method('DELETE')
-                </form>
-                <button 
-                    type="button"
-                    @click="document.getElementById('deleteProductForm').submit(); deleteModalOpen = false;"
-                    class="flex-1 px-4 py-2.5 rounded-lg bg-red-600 text-white font-semibold text-sm hover:bg-red-700 transition-all duration-200 active:scale-95">
-                    {{ __('admin.products.actions.confirm_delete') }}
+            <div class="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-stretch">
+                <a href="{{ route('admin.products.edit', ['locale' => app()->getLocale(), 'product' => $product]) }}" class="btn-accent btn-sm">
+                    @include('admin.partials.icon', ['name' => 'pencil', 'class' => 'h-4 w-4'])
+                    {{ __('admin.products.actions.edit') }}
+                </a>
+                <a href="{{ $shopUrl }}" target="_blank" rel="noopener" class="btn-ghost btn-sm border border-primary-800/10">
+                    @include('admin.partials.icon', ['name' => 'external', 'class' => 'h-4 w-4'])
+                    {{ __('admin_catalog.products.view_in_shop') }}
+                </a>
+                <button type="button" @click="deleteModalOpen = true" class="btn-ghost btn-sm text-red-600 hover:bg-red-50">
+                    @include('admin.partials.icon', ['name' => 'trash', 'class' => 'h-4 w-4'])
+                    {{ __('admin.products.actions.delete') }}
                 </button>
             </div>
         </div>
+    </section>
+
+    {{-- Stats --}}
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4" data-reveal="up" data-reveal-stagger="60">
+        <div class="stat-card">
+            <p class="stat-label">{{ __('admin.products.show.fields.price') }}</p>
+            @if ($product->saleIsRunning())
+                <p class="stat-value text-accent-600">{{ money($product->currentPrice()) }}</p>
+                <del class="text-xs text-primary-800/40">{{ money($product->price) }}</del>
+            @else
+                <p class="stat-value">{{ money($product->price) }}</p>
+            @endif
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">{{ __('admin.products.show.fields.stock') }}</p>
+            <p class="stat-value">{{ $product->stock }}</p>
+            @if ($product->stock <= 0)
+                <span class="pill pill-danger mt-1">{{ __('admin.products.stock.out_of_stock') }}</span>
+            @elseif ($product->stock < 5)
+                <span class="pill pill-warning mt-1">{{ __('admin.products.stock.left', ['count' => $product->stock]) }}</span>
+            @else
+                <span class="pill pill-success mt-1">{{ __('admin_catalog.products.in_stock') }}</span>
+            @endif
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">{{ __('admin_catalog.show.variants') }}</p>
+            <p class="stat-value">{{ $variantCount }}</p>
+            <p class="admin-help">{{ __('admin_catalog.show.images') }}: {{ $product->images->count() }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">{{ __('admin_catalog.show.waiting') }}</p>
+            <p class="stat-value {{ $waitingCount ? 'text-oud-600' : '' }}">{{ $waitingCount }}</p>
+            @if ($waitingCount)
+                <p class="admin-help">{{ trans_choice('admin.stock_alerts.waiting', $waitingCount, ['count' => $waitingCount]) }}</p>
+            @endif
+        </div>
     </div>
+
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div class="min-w-0 space-y-6">
+            <section class="admin-card">
+                <div class="admin-card-header"><h2 class="admin-card-title">{{ __('admin.products.show.fields.long_description') }}</h2></div>
+                <div class="admin-card-body">
+                    @if ($product->long_description)
+                        <p class="whitespace-pre-line text-sm leading-relaxed text-primary-800/80">{{ $product->long_description }}</p>
+                    @else
+                        <p class="text-sm text-primary-800/50">{{ __('admin_catalog.show.no_description') }}</p>
+                    @endif
+                </div>
+            </section>
+
+            @if ($product->images->count() > 1)
+                <section class="admin-card">
+                    <div class="admin-card-header"><h2 class="admin-card-title">{{ __('admin_catalog.show.images') }}</h2></div>
+                    <div class="admin-card-body grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                        @foreach ($product->images as $image)
+                            <img src="{{ $product->imageUrlFromPath($image->path) }}" alt="{{ __('admin.products.images.product_image_alt') }}" loading="lazy"
+                                 class="aspect-square w-full rounded-xl border object-cover {{ $image->is_primary ? 'border-oud-400 ring-2 ring-oud-300/50' : 'border-primary-800/[0.06]' }}"
+                                 onerror="this.src='{{ asset(\App\Models\Product::FALLBACK_IMAGE) }}'">
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+        </div>
+
+        <aside class="space-y-6">
+            <section class="admin-card">
+                <div class="admin-card-header"><h2 class="admin-card-title">{{ __('admin_catalog.show.summary') }}</h2></div>
+                <dl class="divide-y divide-primary-800/[0.05] px-5 text-sm">
+                    <div class="flex justify-between gap-4 py-3">
+                        <dt class="text-primary-800/55">{{ __('admin.products.show.fields.category') }}</dt>
+                        <dd class="text-end font-medium">{{ $product->category->display_name ?? '—' }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4 py-3">
+                        <dt class="text-primary-800/55">{{ __('admin.products.show.fields.status') }}</dt>
+                        <dd class="text-end font-medium">{{ $product->is_active ? __('admin.products.status.active') : __('admin.products.status.hidden') }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4 py-3">
+                        <dt class="text-primary-800/55">{{ __('admin_catalog.show.created') }}</dt>
+                        <dd class="text-end">{{ $product->created_at?->translatedFormat('j M Y') }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4 py-3">
+                        <dt class="text-primary-800/55">{{ __('admin_catalog.show.updated') }}</dt>
+                        <dd class="text-end">{{ $product->updated_at?->translatedFormat('j M Y, H:i') }}</dd>
+                    </div>
+                </dl>
+            </section>
+
+            @if (! empty($product->specifications))
+                <section class="admin-card">
+                    <div class="admin-card-header"><h2 class="admin-card-title">{{ __('admin_catalog.show.specifications') }}</h2></div>
+                    <dl class="divide-y divide-primary-800/[0.05] px-5 text-sm">
+                        @foreach ($product->specifications as $spec)
+                            <div class="flex justify-between gap-4 py-3">
+                                <dt class="text-primary-800/55">{{ $spec['key'] ?? '' }}</dt>
+                                <dd class="text-end">{{ $spec['value'] ?? '' }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
+            @endif
+        </aside>
+    </div>
+
+    @include('admin.products.partials.delete-modal', ['product' => $product])
 </div>
 @endsection

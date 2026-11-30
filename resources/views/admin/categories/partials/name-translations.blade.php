@@ -1,22 +1,38 @@
-{{-- Per-locale category names (stored in categories.name_translations). --}}
-<fieldset class="space-y-3">
-    <legend class="block text-sm font-medium text-primary-dark">{{ __('admin.categories.form.translations') }}</legend>
-    <p class="text-xs text-primary-dark/60">{{ __('admin.categories.form.translations_help') }}</p>
+{{-- Per-locale category names (stored in categories.name_translations), one tab per language. --}}
+@php
+    $languages = ['nl' => 'Nederlands', 'en' => 'English', 'ar' => 'العربية'];
+    $values = collect($languages)->mapWithKeys(fn ($_, $code) => [$code => (string) old("name_translations.$code", ($category ?? null)?->name_translations[$code] ?? '')]);
+    $firstTab = collect(array_keys($languages))->first(fn ($code) => $errors->has("name_translations.$code")) ?? 'nl';
+@endphp
+<fieldset class="space-y-3" x-data="{ tab: @js($firstTab), values: @js($values) }">
+    <legend class="admin-label mb-0">{{ __('admin.categories.form.translations') }}</legend>
+    <p class="admin-help mt-0">{{ __('admin.categories.form.translations_help') }}</p>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        @foreach (['nl' => 'Nederlands', 'en' => 'English', 'ar' => 'العربية'] as $code => $language)
-            <div>
-                <label for="name_translations_{{ $code }}" class="block text-xs font-medium text-primary-dark/70 mb-1">{{ $language }}</label>
-                <input
-                    id="name_translations_{{ $code }}"
-                    name="name_translations[{{ $code }}]"
-                    type="text"
-                    lang="{{ $code }}"
-                    dir="{{ $code === 'ar' ? 'rtl' : 'ltr' }}"
-                    value="{{ old("name_translations.$code", ($category ?? null)?->name_translations[$code] ?? '') }}"
-                    class="w-full px-4 py-2.5 rounded-lg border border-primary-gray bg-white text-primary-dark placeholder-primary-dark/40 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-dark/20 focus:border-primary-dark hover:border-primary-dark/50">
-                @error("name_translations.$code")<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-            </div>
+    <div class="segmented" role="tablist" aria-label="{{ __('admin.categories.form.translations') }}">
+        @foreach ($languages as $code => $language)
+            <button type="button" role="tab" id="name-tab-{{ $code }}" aria-controls="name-panel-{{ $code }}"
+                    :aria-selected="tab === '{{ $code }}'" :class="tab === '{{ $code }}' ? 'is-active' : ''"
+                    @click="tab = '{{ $code }}'" class="inline-flex items-center gap-2">
+                <span class="uppercase" lang="{{ $code }}">{{ $code }}</span>
+                <span class="h-1.5 w-1.5 rounded-full" :class="values.{{ $code }}.trim() ? 'bg-emerald-500' : 'bg-primary-800/20'" aria-hidden="true"></span>
+            </button>
         @endforeach
     </div>
+
+    @foreach ($languages as $code => $language)
+        <div id="name-panel-{{ $code }}" role="tabpanel" aria-labelledby="name-tab-{{ $code }}" x-show="tab === '{{ $code }}'" @if ($code !== $firstTab) x-cloak @endif>
+            <label for="name_translations_{{ $code }}" class="admin-label">{{ $language }}</label>
+            <input
+                id="name_translations_{{ $code }}"
+                name="name_translations[{{ $code }}]"
+                type="text"
+                lang="{{ $code }}"
+                dir="{{ $code === 'ar' ? 'rtl' : 'ltr' }}"
+                x-model="values.{{ $code }}"
+                value="{{ $values[$code] }}"
+                placeholder="{{ __('admin_catalog.categories.translations_missing') }}"
+                class="admin-input">
+            @error("name_translations.$code")<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+    @endforeach
 </fieldset>

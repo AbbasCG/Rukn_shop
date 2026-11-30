@@ -1,0 +1,50 @@
+<?php
+
+// Admin analytics pages: dashboard, reports, visitors and the activity log.
+return [
+    'dashboard' => [
+        'greeting' => ':greeting, :name',
+        'summary_today' => '{0} Vandaag nog geen bestellingen.|{1} Vandaag kwam er 1 bestelling binnen.|[2,*] Vandaag kwamen er :count bestellingen binnen.',
+        'summary_attention' => '{0} Er wacht niets op je.|{1} Er wacht 1 ding op je.|[2,*] Er wachten :count dingen op je.',
+        'summary_quiet' => 'Zo gaat het met de winkel.',
+        'sales_30d' => 'Omzet, laatste 30 dagen',
+        'orders_30d' => 'Bestellingen, laatste 30 dagen',
+        'average_30d' => 'Gemiddelde bestelling, 30 dagen',
+        'chart_title' => 'Omzet, laatste 30 dagen',
+        'chart_subtitle' => 'Omzet per dag, inclusief btw, in Nederlandse tijd.',
+        'chart_empty' => 'Nog geen verkopen in de laatste 30 dagen. De grafiek vult zich zodra de eerste bestelling binnenkomt.',
+        'chart_total' => 'Totaal',
+        'chart_best_day' => 'Beste dag',
+        'full_report' => 'Volledig rapport',
+        'attention' => 'Vraagt aandacht',
+        'attention_subtitle' => 'Dingen die op je wachten.',
+        'pending_reviews' => 'Reviews om goed te keuren',
+        'unread_messages' => 'Ongelezen berichten',
+        'low_stock_subtitle' => 'Minder dan 5 op voorraad.',
+        'out_of_stock' => 'Uitverkocht',
+        'view_all' => 'Alles bekijken',
+        'quick_actions_hint' => 'Ga direct naar een veelgebruikte taak.',
+        'reports_link' => 'Rapporten',
+        'visitors_link' => 'Bezoekers',
+        'orders_link' => 'Bestellingen',
+    ],
+    'reports' => [
+        'chart_hint' => 'Wijs een staaf aan of ga er met Tab naartoe om de dag te zien.',
+        'best' => 'Beste',
+        'breakdown' => 'Uitsplitsing',
+        'breakdown_subtitle' => 'Waar het geld in deze periode vandaan komt en naartoe gaat.',
+    ],
+    'visitors' => [
+        'of_visitors' => 'van de bezoekers',
+        'from_previous' => ':pct van de stap ervoor',
+        'share' => 'Aandeel',
+        'chart_hint' => 'Wijs een staaf aan of ga er met Tab naartoe om de dag te zien.',
+    ],
+    'activity' => [
+        'reset' => 'Wissen',
+        'open' => 'Openen',
+        'results' => '{0} Geen wijzigingen|{1} 1 wijziging|[2,*] :count wijzigingen',
+        'unknown' => 'Onbekend',
+        'empty_filtered' => 'Geen wijzigingen gevonden met deze filters.',
+    ],
+];

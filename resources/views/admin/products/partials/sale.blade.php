@@ -11,69 +11,71 @@
     $warnings = $product ? $product->saleReferenceWarnings() : [];
 @endphp
 
-<fieldset class="space-y-4 rounded-xl border border-primary-gray p-6" x-data="{ type: @js($type) }" x-init="$watch('type', t => $dispatch('sale-type', t))">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-            <legend class="text-lg font-semibold text-primary-dark">{{ __('admin.sale.title') }}</legend>
-            <p class="text-sm text-primary-dark/60 mt-1">{{ __('admin.sale.help') }}</p>
-        </div>
+<fieldset class="admin-card min-w-0" x-data="{ type: @js($type) }" x-init="$watch('type', t => $dispatch('sale-type', t))">
+    <legend class="float-start flex w-full flex-wrap items-start justify-between gap-3 border-b border-primary-800/[0.06] px-5 py-4">
+        <span>
+            <span class="admin-card-title block">{{ __('admin.sale.title') }}</span>
+            <span class="admin-help mt-0.5 block">{{ __('admin.sale.help') }}</span>
+        </span>
         @if ($product?->saleIsRunning())
-            <span class="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">{{ __('admin.sale.status_running') }}</span>
+            <span class="pill pill-accent">{{ __('admin.sale.status_running') }}</span>
         @elseif ($product?->saleIsScheduled())
-            <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">{{ __('admin.sale.status_scheduled', ['date' => $product->saleFirstDay()->translatedFormat('j F Y')]) }}</span>
+            <span class="pill pill-warning">{{ __('admin.sale.status_scheduled', ['date' => $product->saleFirstDay()->translatedFormat('j F Y')]) }}</span>
         @elseif ($product && $product->sale_type && $product->sale_ends_at?->isPast())
-            <span class="rounded-full bg-primary-gray px-3 py-1 text-xs font-semibold text-primary-dark/70">{{ __('admin.sale.status_ended') }}</span>
+            <span class="pill pill-neutral">{{ __('admin.sale.status_ended') }}</span>
         @endif
-    </div>
+    </legend>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        @foreach (['' => 'none', 'percent' => 'percent', 'price' => 'price'] as $value => $label)
-            <label class="flex items-start gap-3 rounded-lg border border-primary-gray p-3 cursor-pointer hover:border-primary-dark/40"
-                   :class="type === @js($value) ? 'border-primary-dark bg-primary-50' : ''">
-                <input type="radio" name="sale_type" value="{{ $value }}" x-model="type" class="mt-1">
-                <span>
-                    <span class="block text-sm font-medium text-primary-dark">{{ __('admin.sale.type_' . $label) }}</span>
-                    <span class="block text-xs text-primary-dark/60">{{ __('admin.sale.type_' . $label . '_desc') }}</span>
-                </span>
-            </label>
+    <div class="admin-card-body clear-both space-y-5">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            @foreach (['' => 'none', 'percent' => 'percent', 'price' => 'price'] as $value => $label)
+                <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition"
+                       :class="type === @js($value) ? 'border-accent-400 bg-accent-50/50 ring-1 ring-accent-400' : 'border-primary-800/10 hover:border-primary-800/25'">
+                    <input type="radio" name="sale_type" value="{{ $value }}" x-model="type" class="mt-0.5 border-primary-800/30 text-accent-500 focus:ring-accent-400">
+                    <span>
+                        <span class="block text-sm font-medium text-primary-800">{{ __('admin.sale.type_' . $label) }}</span>
+                        <span class="mt-0.5 block text-xs text-primary-800/55">{{ __('admin.sale.type_' . $label . '_desc') }}</span>
+                    </span>
+                </label>
+            @endforeach
+        </div>
+        @error('sale_type')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3" x-show="type !== ''" x-cloak>
+            <div>
+                <label for="sale_value" class="admin-label">
+                    <span x-show="type === 'percent'">{{ __('admin.sale.value_percent') }}</span>
+                    <span x-show="type === 'price'">{{ __('admin.sale.value_price') }}</span>
+                </label>
+                <input id="sale_value" type="number" name="sale_value" step="0.01" min="0.01"
+                       :max="type === 'percent' ? 99 : null" :required="type !== ''"
+                       value="{{ old('sale_value', $product?->sale_value) }}"
+                       class="admin-input">
+                @error('sale_value')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="sale_start" class="admin-label">{{ __('admin.sale.start') }}</label>
+                <input id="sale_start" type="date" name="sale_start" value="{{ $start }}" class="admin-input">
+                @error('sale_start')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="sale_end" class="admin-label">{{ __('admin.sale.end') }}</label>
+                <input id="sale_end" type="date" name="sale_end" value="{{ $end }}" class="admin-input">
+                @error('sale_end')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+            <p class="admin-help mt-0 sm:col-span-3">{{ __('admin.sale.dates_hint') }}</p>
+        </div>
+
+        {{-- Dutch/EU price rules: the crossed-out price must be the lowest of the 30 days before. --}}
+        <div class="flex gap-3 rounded-xl bg-sand-50 px-4 py-3 text-xs leading-relaxed text-primary-800/75" x-show="type !== ''" x-cloak>
+            <span class="mt-0.5 shrink-0 text-oud-500">@include('admin.partials.icon', ['name' => 'currency', 'class' => 'h-4 w-4'])</span>
+            <span>{{ __('admin.sale.rule') }}</span>
+        </div>
+        @foreach ($warnings as $warning)
+            <p class="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" x-show="type !== ''">
+                <span class="mt-0.5 shrink-0">@include('admin.partials.icon', ['name' => 'exclamation-triangle', 'class' => 'h-4 w-4'])</span>
+                <span>{{ __('admin.sale.warning_' . $warning['key'], ['date' => $warning['date']->copy()->tz(\App\Models\Product::SALE_TIMEZONE)->translatedFormat('j F Y')]) }}</span>
+            </p>
         @endforeach
     </div>
-    @error('sale_type')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
-
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" x-show="type !== ''" x-cloak>
-        <div>
-            <label for="sale_value" class="block text-sm font-medium text-primary-dark mb-2">
-                <span x-show="type === 'percent'">{{ __('admin.sale.value_percent') }}</span>
-                <span x-show="type === 'price'">{{ __('admin.sale.value_price') }}</span>
-            </label>
-            <input id="sale_value" type="number" name="sale_value" step="0.01" min="0.01"
-                   :max="type === 'percent' ? 99 : null" :required="type !== ''"
-                   value="{{ old('sale_value', $product?->sale_value) }}"
-                   class="w-full px-4 py-2.5 rounded-lg border border-primary-gray bg-white text-primary-dark">
-            @error('sale_value')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-        </div>
-        <div>
-            <label for="sale_start" class="block text-sm font-medium text-primary-dark mb-2">{{ __('admin.sale.start') }}</label>
-            <input id="sale_start" type="date" name="sale_start" value="{{ $start }}"
-                   class="w-full px-4 py-2.5 rounded-lg border border-primary-gray bg-white text-primary-dark">
-            @error('sale_start')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-        </div>
-        <div>
-            <label for="sale_end" class="block text-sm font-medium text-primary-dark mb-2">{{ __('admin.sale.end') }}</label>
-            <input id="sale_end" type="date" name="sale_end" value="{{ $end }}"
-                   class="w-full px-4 py-2.5 rounded-lg border border-primary-gray bg-white text-primary-dark">
-            @error('sale_end')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-        </div>
-        <p class="sm:col-span-3 text-xs text-primary-dark/60">{{ __('admin.sale.dates_hint') }}</p>
-    </div>
-
-    {{-- Dutch/EU price rules: the crossed-out price must be the lowest of the 30 days before. --}}
-    <div class="rounded-lg bg-primary-50 px-4 py-3 text-xs leading-relaxed text-primary-dark/80" x-show="type !== ''" x-cloak>
-        {{ __('admin.sale.rule') }}
-    </div>
-    @foreach ($warnings as $warning)
-        <p class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" x-show="type !== ''">
-            ⚠ {{ __('admin.sale.warning_' . $warning['key'], ['date' => $warning['date']->copy()->tz(\App\Models\Product::SALE_TIMEZONE)->translatedFormat('j F Y')]) }}
-        </p>
-    @endforeach
 </fieldset>
