@@ -73,6 +73,7 @@ class UserController extends Controller
             'role' => $validated['role'],
             'permissions' => $this->permissions($validated),
         ]);
+        $user->forceFill(['can_report_issues' => $request->boolean('can_report_issues')])->save();
 
         return redirect()->route('admin.users.index')
             ->with('success', __('admin.users.messages.created'));
@@ -116,6 +117,9 @@ class UserController extends Controller
         $user->email = $validated['email'];
         $user->role = $validated['role'];
         $user->permissions = $this->permissions($validated);
+        if ($request->has('can_report_issues')) {
+            $user->can_report_issues = $request->boolean('can_report_issues');
+        }
 
         // Only update password if provided
         if ($request->filled('password')) {
@@ -134,6 +138,7 @@ class UserController extends Controller
             'role' => ['required', 'in:admin,staff,customer'],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', 'in:' . implode(',', User::PERMISSIONS)],
+            'can_report_issues' => ['sometimes', 'boolean'],
         ];
     }
 

@@ -64,6 +64,7 @@ class User extends Authenticatable
             'cart_reminders_sent' => 'integer',
             'two_factor_enabled_at' => 'datetime',
             'permissions' => 'array',
+            'can_report_issues' => 'boolean',
         ];
     }
 

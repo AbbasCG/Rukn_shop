@@ -223,6 +223,11 @@ Route::prefix('{locale}')
 
                 // Who changed what.
                 Route::get('/activity', [\App\Http\Controllers\Admin\ActivityController::class, 'index'])->name('activity.index');
+
+                // Reported problems (screenshot + description) and who sees the button.
+                Route::put('/issue-reports/settings', [\App\Http\Controllers\Admin\IssueReportController::class, 'settings'])->name('issue-reports.settings');
+                Route::get('/issue-reports/{report}/screenshot', [\App\Http\Controllers\Admin\IssueReportController::class, 'screenshot'])->whereNumber('report')->name('issue-reports.screenshot');
+                Route::resource('issue-reports', \App\Http\Controllers\Admin\IssueReportController::class)->only(['index', 'update', 'destroy'])->parameters(['issue-reports' => 'report']);
             });
 
             // Future modules: settings
@@ -233,6 +238,8 @@ Route::prefix('{locale}')
         Route::get('/contact', [PagesController::class, 'contact'])->name('contact');
         // At most 5 messages per minute per visitor (spam protection, with the honeypot).
         Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
+        // "Report a problem" button (screenshot + description); who may use it is checked in the controller.
+        Route::post('/issue-reports', [\App\Http\Controllers\IssueReportController::class, 'store'])->middleware('throttle:5,1')->name('issue-reports.store');
         Route::get('/faq', function () {
             return view('faq');
         })->name('faq');

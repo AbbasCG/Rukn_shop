@@ -38,6 +38,8 @@
 
     </div>
 
+    @include('layouts.partials.issue-reporter')
+
 </body>
 
 </html>

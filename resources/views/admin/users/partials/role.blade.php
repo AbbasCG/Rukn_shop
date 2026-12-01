@@ -112,4 +112,27 @@
         @error('permissions')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
         @error('permissions.*')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
     </fieldset>
+
+    {{-- "Report a problem" button for this person, whatever the group setting is --}}
+    @php($canReport = (bool) old('can_report_issues', $user?->can_report_issues ?? false))
+    <div x-data="{ on: @js($canReport) }" class="flex items-start justify-between gap-4 rounded-2xl border border-primary-800/10 p-4">
+        <div class="flex items-start gap-3">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sand-100 text-primary-800/70">
+                @include('admin.partials.icon', ['name' => 'photo', 'class' => 'h-4 w-4'])
+            </span>
+            <div>
+                <p id="can-report-label" class="text-sm font-semibold text-primary-800">{{ __('issue_reports.user_switch.title') }}</p>
+                <p class="mt-0.5 text-xs leading-relaxed text-primary-800/60">{{ __('issue_reports.user_switch.help') }}</p>
+                <a href="{{ r('admin.issue-reports.index') }}" class="mt-1 inline-block text-xs font-medium text-accent-600 hover:underline">{{ __('issue_reports.admin.settings_title') }}</a>
+            </div>
+        </div>
+        <input type="hidden" name="can_report_issues" :value="on ? 1 : 0" value="{{ $canReport ? 1 : 0 }}">
+        <button type="button" role="switch" :aria-checked="on.toString()" aria-checked="{{ $canReport ? 'true' : 'false' }}" aria-labelledby="can-report-label"
+                @click="on = !on"
+                class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-accent-400/20"
+                :class="on ? 'bg-accent-400' : 'bg-primary-800/15'">
+            <span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-300"
+                  :class="on ? 'translate-x-[1.375rem] rtl:-translate-x-[1.375rem]' : 'translate-x-0.5 rtl:-translate-x-0.5'"></span>
+        </button>
+    </div>
 </div>
