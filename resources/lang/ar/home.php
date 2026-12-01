@@ -67,6 +67,7 @@ return [
     'tile_mabkharas_text' => 'مباخر كهربائية تسخّن بخوركِ بلطف ومن غير فحم.',
     'tile_cta' => 'اكتشفي',
     'tile_mabkharas_alt' => 'مبخرة كهربائية من ركن',
+    'tile_mabkharas_badge' => 'موديلان · دائرية وسداسية',
 
     'ritual_eyebrow' => 'طقس البخور',
     'ritual_title' => 'عطّري بيتكِ في ثلاث خطوات هادئة',

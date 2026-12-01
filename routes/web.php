@@ -259,6 +259,8 @@ Route::prefix('{locale}')
             return view('pages.collections', compact('categories'));
         })->name('collections');
         Route::view('/bakhoor-guide', 'pages.bakhoor-guide')->name('bakhoor-guide');
+        // Mabkhara landing page (the home page tile opens it).
+        Route::get('/mabkharas', [\App\Http\Controllers\MabkharaPageController::class, 'show'])->name('mabkharas');
 
         // Legal pages
         Route::get('/privacy-policy', function () {

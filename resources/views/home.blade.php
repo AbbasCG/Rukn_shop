@@ -9,16 +9,6 @@
         ? r('products.index', ['category' => $slug])
         : r('collections');
 
-    // One real product photo for the mabkhara tile (falls back to SVG art).
-    $mabkharaProduct = $homeCategories->has('mabkharas')
-        ? \App\Models\Product::where('is_active', true)
-            ->where('category_id', $homeCategories['mabkharas']->id)
-            ->whereHas('images')
-            ->with('images')
-            ->latest()
-            ->first()
-        : null;
-
     $whatsappNumber = preg_replace('/\D+/', '', (string) config('services.whatsapp.number'));
 
     $marqueeItems = [
@@ -167,32 +157,26 @@
                     </div>
                 </a>
 
-                {{-- Mabkharas --}}
-                <a href="{{ $categoryLink('mabkharas') }}"
+                {{-- Mabkharas: the two models (round and hexagonal), opening the mabkhara page --}}
+                <a href="{{ r('mabkharas') }}"
                    class="group relative block aspect-[4/5] overflow-hidden rounded-5xl bg-primary-800 shadow-soft focus:outline-none focus-visible:ring-4 focus-visible:ring-accent-400/50 sm:aspect-[5/6] lg:aspect-[4/5] md:mt-16"
                    data-reveal="up" data-tilt data-tilt-max="6">
                     <div class="pattern-star absolute inset-0 opacity-70" aria-hidden="true"></div>
                     <div class="absolute -top-24 end-[-4rem] h-80 w-80 rounded-full bg-accent-400/30 blur-3xl" aria-hidden="true"></div>
                     <div class="absolute bottom-24 start-[-4rem] h-64 w-64 rounded-full bg-oud-400/20 blur-3xl" aria-hidden="true"></div>
 
-                    @if ($mabkharaProduct && $mabkharaProduct->images->isNotEmpty())
-                        <div class="arch-mask absolute inset-x-10 top-10 bottom-44 overflow-hidden bg-sand-100 sm:inset-x-16">
-                            <img src="{{ $mabkharaProduct->primaryImageUrl() }}" alt="{{ __('home.tile_mabkharas_alt') }}" loading="lazy"
-                                 class="h-full w-full object-cover transition duration-1000 ease-out-expo group-hover:scale-105">
-                        </div>
-                    @else
-                        {{-- Line-art mabkhara --}}
-                        <svg class="absolute inset-x-0 top-10 mx-auto h-[55%] text-oud-300" viewBox="0 0 120 160" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                            <path d="M60 8c6 8 6 14 0 22s-6 14 0 22" opacity=".6"/>
-                            <path d="M48 20c4 6 4 10 0 16s-4 10 0 16" opacity=".35"/>
-                            <path d="M72 18c4 6 4 10 0 16s-4 10 0 16" opacity=".35"/>
-                            <path d="M30 70h60l-8 22H38z"/>
-                            <path d="M38 92h44v8H38z"/>
-                            <path d="M50 100l-6 30h32l-6-30"/>
-                            <path d="M36 130h48l6 12H30z"/>
-                            <path d="M60 58l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="currentColor"/>
-                        </svg>
-                    @endif
+                    {{-- Round model in the arch, hexagonal model floating beside it --}}
+                    <div class="arch-mask absolute start-8 top-8 bottom-44 w-[58%] overflow-hidden bg-sand-100 shadow-lift ring-1 ring-white/10 sm:start-12" data-tilt-depth="18">
+                        <img src="{{ asset('images/mabkhara/round-box.jpg') }}" alt="{{ __('home.tile_mabkharas_alt') }}" loading="lazy"
+                             class="h-full w-full object-cover transition duration-1000 ease-out-expo group-hover:scale-105">
+                    </div>
+                    <div class="absolute end-6 top-[22%] w-[38%] rotate-3 overflow-hidden rounded-3xl bg-sand-100 shadow-lift ring-4 ring-primary-800 transition duration-700 ease-out-expo group-hover:-translate-y-2 group-hover:rotate-0 sm:end-10" data-tilt-depth="40">
+                        <img src="{{ asset('images/mabkhara/hex-white-black.jpg') }}" alt="" loading="lazy" class="aspect-[3/4] w-full object-cover">
+                    </div>
+                    <span class="absolute end-8 top-8 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-oud-200 ring-1 ring-white/15 backdrop-blur sm:end-12" data-tilt-depth="50">
+                        <span class="h-1.5 w-1.5 rounded-full bg-accent-400"></span>
+                        {{ __('home.tile_mabkharas_badge') }}
+                    </span>
 
                     <span class="tilt-glare"></span>
                     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary-900 via-primary-900/80 to-transparent p-6 pt-16 text-start sm:p-10 sm:pt-20" data-tilt-depth="30">
