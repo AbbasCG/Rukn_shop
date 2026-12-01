@@ -67,6 +67,7 @@ return [
     'tile_mabkharas_text' => 'Elektrische mabkhara\'s die je bakhoor zacht verwarmen, zonder houtskool.',
     'tile_cta' => 'Ontdek',
     'tile_mabkharas_alt' => 'Een elektrische mabkhara van Rukn',
+    'tile_mabkharas_badge' => 'Twee modellen · rond en zeshoekig',
 
     'ritual_eyebrow' => 'Het bakhoorritueel',
     'ritual_title' => 'Laat je huis geuren in drie rustige stappen',

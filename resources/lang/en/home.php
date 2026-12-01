@@ -67,6 +67,7 @@ return [
     'tile_mabkharas_text' => 'Electric mabkharas that warm your bakhoor gently, without charcoal.',
     'tile_cta' => 'Explore',
     'tile_mabkharas_alt' => 'An electric mabkhara from Rukn',
+    'tile_mabkharas_badge' => 'Two models · round and hexagonal',
 
     'ritual_eyebrow' => 'The bakhoor ritual',
     'ritual_title' => 'Scent your home in three calm steps',
