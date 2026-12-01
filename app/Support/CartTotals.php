@@ -48,7 +48,7 @@ class CartTotals
         return $this->coupon !== null && ! $this->couponBelowMinimum;
     }
 
-    /** The active code stored in the session, if any (an inactive or deleted one is dropped). */
+    /** The usable code stored in the session, if any (an inactive, expired or deleted one is dropped). */
     public static function enteredCoupon(): ?Coupon
     {
         $code = session(self::SESSION_KEY);
@@ -57,7 +57,7 @@ class CartTotals
         }
 
         $coupon = Coupon::findByCode($code);
-        if (! $coupon || ! $coupon->is_active) {
+        if (! $coupon || ! $coupon->isUsable()) {
             session()->forget(self::SESSION_KEY);
 
             return null;

@@ -53,9 +53,12 @@ class CouponController extends Controller
         $data = $request->validate([
             'code' => ['required', 'string', 'min:3', 'max:40', 'regex:/^[A-Z0-9_-]+$/', Rule::unique('coupons', 'code')->ignore($coupon?->id)],
             'min_order_amount' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'starts_on' => ['nullable', 'date'],
+            'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
             'note' => ['nullable', 'string', 'max:255'],
         ], [
             'code.regex' => __('coupons.admin.code_format'),
+            'ends_on.after_or_equal' => __('coupons.admin.ends_before_start'),
         ]);
 
         return $data + ['type' => 'free_shipping', 'is_active' => $request->boolean('is_active')];

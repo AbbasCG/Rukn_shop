@@ -2,7 +2,7 @@
 
 @section('content')
 @php
-    $activeCount = $coupons->where('is_active', true)->count();
+    $activeCount = $coupons->filter->isUsable()->count();
     $totalUses = (int) $coupons->sum('uses_count');
     $openForm = $errors->any() || $coupons->isEmpty();
 @endphp
@@ -72,7 +72,7 @@
                     </thead>
                     <tbody>
                         @foreach ($coupons as $coupon)
-                            <tr class="{{ $coupon->is_active ? '' : 'text-primary-800/55' }}">
+                            <tr class="{{ $coupon->isUsable() ? '' : 'text-primary-800/55' }}">
                                 <td>
                                     <div class="relative flex min-w-[12rem] items-center gap-2" x-data="{ copied: false }">
                                         <span class="rounded-lg border border-dashed border-primary-800/20 bg-sand-50 px-2.5 py-1 font-mono text-sm font-semibold tracking-wider text-primary-800" dir="ltr">{{ $coupon->code }}</span>
@@ -98,7 +98,7 @@
                                 </td>
                                 <td class="text-end tabular-nums">{{ number_format($coupon->uses_count) }}</td>
                                 <td>
-                                    <span class="pill {{ $coupon->is_active ? 'pill-success' : 'pill-neutral' }}">{{ $coupon->is_active ? __('coupons.admin.on') : __('coupons.admin.off') }}</span>
+                                    @include('admin.coupons.partials.state')
                                     <p class="mt-1 text-[11px] text-primary-800/45">{{ __('admin_people.coupons.created', ['date' => $coupon->created_at?->translatedFormat('j M Y')]) }}</p>
                                 </td>
                                 <td>

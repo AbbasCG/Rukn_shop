@@ -48,6 +48,25 @@
             </div>
         </div>
 
+        <fieldset>
+            <legend class="admin-label">{{ __('coupons.admin.validity') }}</legend>
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="starts_on" class="mb-1 block text-xs text-primary-800/60">{{ __('coupons.admin.starts_on') }}</label>
+                    <input id="starts_on" name="starts_on" type="date" dir="ltr"
+                           value="{{ old('starts_on', optional($coupon->starts_on ?? null)->toDateString()) }}" class="admin-input text-start">
+                    @error('starts_on')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="ends_on" class="mb-1 block text-xs text-primary-800/60">{{ __('coupons.admin.ends_on') }}</label>
+                    <input id="ends_on" name="ends_on" type="date" dir="ltr"
+                           value="{{ old('ends_on', optional($coupon->ends_on ?? null)->toDateString()) }}" class="admin-input text-start">
+                    @error('ends_on')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
+                </div>
+            </div>
+            <p class="admin-help">{{ __('coupons.admin.validity_hint') }}</p>
+        </fieldset>
+
         <div>
             <label for="note" class="admin-label">{{ __('coupons.admin.note') }}</label>
             <input id="note" name="note" maxlength="255" value="{{ old('note', $coupon->note ?? '') }}" placeholder="{{ __('coupons.admin.note_placeholder') }}" class="admin-input">

@@ -23,6 +23,16 @@ class CouponController extends Controller
             return back()->withInput()->withErrors(['code' => __('cart.coupon.invalid')], 'coupon');
         }
 
+        // Outside its validity period: say when it can be used (or that it expired).
+        if (! $coupon->hasStarted()) {
+            return back()->withInput()->withErrors(['code' => __('cart.coupon.not_started', [
+                'date' => $coupon->starts_on->locale(app()->getLocale())->isoFormat('D MMMM YYYY'),
+            ])], 'coupon');
+        }
+        if ($coupon->hasEnded()) {
+            return back()->withInput()->withErrors(['code' => __('cart.coupon.expired')], 'coupon');
+        }
+
         session([CartTotals::SESSION_KEY => $coupon->code]);
 
         return back()->with('success', __('cart.coupon.applied', ['code' => $coupon->code]));
