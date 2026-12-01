@@ -24,6 +24,9 @@
                     <h2 id="card-basic" class="admin-card-title">{{ __('admin_catalog.form.basic') }}</h2>
                     <p class="admin-help mt-0.5">{{ __('admin_catalog.form.basic_help') }}</p>
                 </div>
+                @if (\App\Support\Ai\ProductWriter::enabled())
+                    @include('admin.products.partials.ai-writer', ['product' => $product])
+                @endif
             </div>
             <div class="admin-card-body space-y-5">
                 <div>
@@ -193,7 +196,8 @@
 
         {{-- Specifications --}}
         <section class="admin-card" aria-labelledby="card-specs"
-                 x-data="{ specs: @js($initialSpecifications), addSpec() { this.specs.push({ key: '', value: '' }); }, removeSpec(index) { this.specs.splice(index, 1); if (this.specs.length === 0) { this.specs.push({ key: '', value: '' }); } } }">
+                 x-data="{ specs: @js($initialSpecifications), addSpec() { this.specs.push({ key: '', value: '' }); }, removeSpec(index) { this.specs.splice(index, 1); if (this.specs.length === 0) { this.specs.push({ key: '', value: '' }); } } }"
+                 @ai-specifications.window="specs = $event.detail.length ? $event.detail : [{ key: '', value: '' }]">
             <div class="admin-card-header">
                 <div>
                     <h2 id="card-specs" class="admin-card-title">{{ __('admin.products.form.specifications') }}</h2>

@@ -46,4 +46,13 @@ return [
         'api_url' => env('MOLLIE_API_URL', 'https://api.mollie.com/v2'),
     ],
 
+    // Claude (Anthropic) for the AI helpers in the admin panel, such as the
+    // product writer. Without a key the AI buttons are hidden.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+        // Most AI requests the whole admin panel may make per day (cost guard).
+        'daily_limit' => (int) env('AI_DAILY_LIMIT', 60),
+    ],
+
 ];

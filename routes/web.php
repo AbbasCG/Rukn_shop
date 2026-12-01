@@ -168,6 +168,10 @@ Route::prefix('{locale}')
                 Route::post('/products-excel/apply', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'apply'])->name('products-excel.apply');
                 Route::post('/products-excel/cancel', [\App\Http\Controllers\Admin\ProductSpreadsheetController::class, 'cancel'])->name('products-excel.cancel');
 
+                // AI: write the product texts from notes and photos (fills the form only).
+                Route::post('/products/ai-write', [\App\Http\Controllers\Admin\ProductWriterController::class, 'store'])
+                    ->middleware('throttle:10,1')->name('products.ai-write');
+
                 Route::resource('products', AdminProductController::class);
                 Route::resource('categories', AdminCategoryController::class);
 
