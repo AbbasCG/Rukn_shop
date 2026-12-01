@@ -129,15 +129,18 @@ class ProductSearch
         Product::query()
             ->where('is_active', true)
             ->with('category')
-            ->get(['id', 'name', 'short_description', 'long_description', 'category_id', 'colors'])
+            ->get(['id', 'name', 'short_description', 'long_description', 'translations', 'category_id', 'colors'])
             ->each(function (Product $product) use (&$index) {
                 $category = $product->category;
                 $colors = collect($product->colors ?? [])->flatMap(fn ($c) => array_values($c['names'] ?? []));
-                $name = self::normalize((string) $product->name);
+                // Every language, so a search in any language finds the product.
+                $locales = [Product::BASE_LOCALE, ...Product::TRANSLATED_LOCALES];
+                $names = collect($locales)->map(fn ($l) => $product->textIn('name', $l))->filter()->unique();
+                $name = self::normalize($names->implode(' '));
                 $text = self::normalize(implode(' ', array_filter([
-                    $product->name,
-                    strip_tags((string) $product->short_description),
-                    strip_tags((string) $product->long_description),
+                    $names->implode(' '),
+                    ...collect($locales)->map(fn ($l) => strip_tags((string) $product->textIn('short_description', $l)))->all(),
+                    ...collect($locales)->map(fn ($l) => strip_tags((string) $product->textIn('long_description', $l)))->all(),
                     $category?->name,
                     implode(' ', array_values($category?->name_translations ?? [])),
                     $colors->implode(' '),

@@ -45,13 +45,13 @@ class ProductSpreadsheet
         foreach ($products as $product) {
             $writer->addRow(Row::fromValues([
                 $product->id,
-                $product->name,
+                $product->baseText('name'),
                 $product->category?->name,
                 (float) $product->price,
                 (int) $product->stock,
                 $product->is_active ? 'yes' : 'no',
-                (string) $product->short_description,
-                (string) $product->long_description,
+                (string) $product->baseText('short_description'),
+                (string) $product->baseText('long_description'),
                 (string) $product->image_url,
                 $product->slug,
             ]));
@@ -64,7 +64,7 @@ class ProductSpreadsheet
                 $writer->addRow(Row::fromValues([
                     $variant->id,
                     $product->id,
-                    $product->name,
+                    $product->baseText('name'),
                     (string) $variant->size,
                     $variant->color_key ? $product->colorName($variant->color_key, 'nl') : '',
                     (int) $variant->stock,
@@ -365,7 +365,8 @@ class ProductSpreadsheet
     {
         $changes = [];
         foreach ($values as $field => $new) {
-            $old = $model->getAttribute($field);
+            // Products: compare with the Dutch base text, not the admin's language.
+            $old = $model instanceof Product && in_array($field, Product::TEXT_FIELDS, true) ? $model->baseText($field) : $model->getAttribute($field);
             $same = match (true) {
                 is_float($new) || in_array($field, ['price'], true) => $old !== null && $new !== null && round((float) $old, 2) === round((float) $new, 2) || ($old === null && $new === null),
                 is_int($new) => (int) $old === $new,
