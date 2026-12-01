@@ -616,3 +616,14 @@ html:lang(ar) .admin-body {
 :where(html:lang(ar) .admin-body) :is(.text-white\/50, .text-white\/60) {
     color: rgb(255 255 255 / 0.78);
 }
+
+/* Scrolls with wheel, touch and keyboard, without showing a scrollbar. */
+@layer utilities {
+    .no-scrollbar {
+        scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+}

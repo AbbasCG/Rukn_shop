@@ -56,7 +56,7 @@
     </div>
 
     {{-- Navigation --}}
-    <nav class="relative flex-1 space-y-6 overflow-y-auto px-3 py-4" aria-label="{{ __('admin.sidebar.sections.menu') }}">
+    <nav class="relative flex-1 space-y-6 no-scrollbar overflow-y-auto overscroll-contain px-3 py-4" aria-label="{{ __('admin.sidebar.sections.menu') }}">
         @foreach ($groups as $group => $items)
             <div>
                 <p class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/35 rtl:tracking-normal">{{ __('admin_shell.groups.' . $group) }}</p>
