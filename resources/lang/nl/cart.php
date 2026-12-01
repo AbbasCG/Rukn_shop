@@ -56,6 +56,8 @@ return [
         'apply' => 'Toepassen',
         'remove' => 'Verwijderen',
         'invalid' => 'Deze code bestaat niet of is niet meer geldig.',
+        'not_started' => 'Deze code is geldig vanaf :date.',
+        'expired' => 'Deze code is verlopen.',
         'applied' => 'Code :code is toegepast.',
         'removed' => 'De kortingscode is verwijderd.',
         'active_free_shipping' => 'Code :code: gratis verzending',

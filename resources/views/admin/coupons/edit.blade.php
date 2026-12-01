@@ -10,7 +10,7 @@
             </a>
             <h1 class="admin-title mt-2 font-mono tracking-wider" dir="ltr">{{ $coupon->code }}</h1>
             <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-primary-800/55">
-                <span class="pill {{ $coupon->is_active ? 'pill-success' : 'pill-neutral' }}">{{ $coupon->is_active ? __('coupons.admin.on') : __('coupons.admin.off') }}</span>
+                @include('admin.coupons.partials.state')
                 <span>{{ __('coupons.admin.uses') }}: {{ $coupon->uses_count }}</span>
                 <span aria-hidden="true">·</span>
                 <span>{{ __('admin_people.coupons.created', ['date' => $coupon->created_at?->translatedFormat('j M Y')]) }}</span>

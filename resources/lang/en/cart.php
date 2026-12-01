@@ -56,6 +56,8 @@ return [
         'apply' => 'Apply',
         'remove' => 'Remove',
         'invalid' => 'This code does not exist or is no longer valid.',
+        'not_started' => 'This code can be used from :date.',
+        'expired' => 'This code has expired.',
         'applied' => 'Code :code applied.',
         'removed' => 'The discount code has been removed.',
         'active_free_shipping' => 'Code :code: free shipping',

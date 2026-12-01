@@ -197,6 +197,8 @@ class SalesTest extends TestCase
 
     public function test_admin_sets_a_reduction_with_dates_in_dutch_time(): void
     {
+        // Fixed "today" before the sale starts, so the edit page shows it as scheduled.
+        Carbon::setTestNow(Carbon::create(2026, 11, 20, 12, 0, 0, 'Europe/Amsterdam'));
         $admin = User::factory()->create(['role' => 'admin']);
         $product = $this->product();
 
@@ -219,6 +221,8 @@ class SalesTest extends TestCase
         $this->put("/en/admin/products/{$product->id}", $this->form(['sale_type' => '']));
         $this->assertNull($product->fresh()->sale_type);
         $this->assertNull($product->fresh()->sale_value);
+
+        Carbon::setTestNow();
     }
 
     public function test_admin_validation(): void
