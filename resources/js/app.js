@@ -2,6 +2,7 @@ import './bootstrap';
 
 import Alpine from 'alpinejs';
 import { initMotion } from './motion';
+import issueReporter from './issue-reporter';
 
 window.Alpine = Alpine;
 
@@ -372,6 +373,8 @@ Alpine.data('productOptions', (data) => ({
 		});
 	},
 }));
+
+Alpine.data('issueReporter', issueReporter);
 
 Alpine.start();
 
