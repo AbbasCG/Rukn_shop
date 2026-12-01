@@ -15,7 +15,7 @@
     @include('layouts.partials.arabic-fonts')
 </head>
 
-<body class="min-h-screen bg-sand-50 font-sans text-primary-800 antialiased">
+<body class="admin-body min-h-screen bg-sand-50 font-sans text-primary-800 antialiased">
     @include('layouts.partials.toasts')
 
     @php
