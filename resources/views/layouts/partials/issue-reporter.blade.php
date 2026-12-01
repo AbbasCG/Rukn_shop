@@ -83,7 +83,7 @@
 
                     <div>
                         <label for="issue-reporter-description" class="mb-1.5 block text-sm font-medium">{{ __('issue_reports.widget.description') }}</label>
-                        <textarea id="issue-reporter-description" x-ref="description" x-model="description" rows="3" maxlength="2000" required minlength="3" dir="auto"
+                        <textarea id="issue-reporter-description" x-ref="description" x-model="description" rows="3" maxlength="2000" required minlength="3" 
                                   placeholder="{{ __('issue_reports.widget.description_placeholder') }}"
                                   class="block w-full rounded-xl border-primary-800/15 text-sm shadow-sm placeholder:text-primary-800/40 focus:border-accent-400 focus:ring-4 focus:ring-accent-400/15"></textarea>
                     </div>
@@ -91,7 +91,7 @@
                     @if ($guest)
                         <div>
                             <label for="issue-reporter-email" class="mb-1.5 block text-sm font-medium">{{ __('issue_reports.widget.email') }}</label>
-                            <input id="issue-reporter-email" type="email" x-model="email" maxlength="255" dir="ltr" autocomplete="email"
+                            <input id="issue-reporter-email" type="email" x-model="email" maxlength="255" autocomplete="email"
                                    class="block w-full rounded-xl border-primary-800/15 text-sm shadow-sm focus:border-accent-400 focus:ring-4 focus:ring-accent-400/15">
                             <p class="mt-1 text-xs text-primary-800/55">{{ __('issue_reports.widget.email_help') }}</p>
                         </div>

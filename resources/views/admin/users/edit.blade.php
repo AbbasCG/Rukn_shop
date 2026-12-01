@@ -134,7 +134,7 @@
                         <bdi class="truncate">{{ $user->name }}</bdi>
                         @if ($isSelf)<span class="pill pill-info">{{ __('admin_people.users.you') }}</span>@endif
                     </p>
-                    <p class="truncate text-sm text-primary-800/55" dir="ltr">{{ $user->email }}</p>
+                    <p class="truncate text-sm text-primary-800/55">{{ $user->email }}</p>
                     <div class="mt-3 flex flex-wrap items-center gap-2">
                         <span class="pill {{ $rolePill }}">{{ __('staff.roles.' . $user->role) }}</span>
                         <span class="text-xs text-primary-800/50">{{ __('admin_people.users.member_since', ['date' => $user->created_at?->translatedFormat('j M Y')]) }}</span>

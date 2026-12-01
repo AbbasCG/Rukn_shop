@@ -93,7 +93,7 @@
                     <span class="flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-white bg-accent-400 font-heading text-2xl text-white shadow-soft"
                           x-text="(name.trim() || '?').charAt(0).toUpperCase()">?</span>
                     <p class="mt-3 truncate font-semibold text-primary-800" x-text="name.trim() || @js(__('admin_people.users.new_user'))">{{ __('admin_people.users.new_user') }}</p>
-                    <p class="truncate text-sm text-primary-800/55" dir="ltr" x-text="email || '—'">—</p>
+                    <p class="truncate text-sm text-primary-800/55" x-text="email || '—'">—</p>
                     <p class="mt-4 text-xs uppercase tracking-wider text-primary-800/40 rtl:tracking-normal">{{ __('admin_people.users.preview') }}</p>
                 </div>
             </div>

@@ -121,7 +121,7 @@
             <dl class="admin-card-body space-y-4 text-sm">
                 <div>
                     <dt class="text-xs text-primary-800/50">{{ __('admin_people.users.phone') }}</dt>
-                    <dd class="mt-0.5 text-primary-800" dir="ltr">{{ $user->phone ?: __('admin_people.users.not_set') }}</dd>
+                    <dd class="mt-0.5 text-primary-800" >{{ $user->phone ?: __('admin_people.users.not_set') }}</dd>
                 </div>
                 <div>
                     <dt class="text-xs text-primary-800/50">{{ __('admin_people.users.address') }}</dt>
