@@ -3,9 +3,9 @@
 namespace App\Support\Ai;
 
 /**
- * The product writer could not produce texts. The message is a short code
- * (failed, busy, refused, unreadable) that maps to a translated error.
+ * The product writer could not produce texts (see AiException for the codes,
+ * plus nothing_to_complete).
  */
-class ProductWriterException extends \RuntimeException
+class ProductWriterException extends AiException
 {
 }

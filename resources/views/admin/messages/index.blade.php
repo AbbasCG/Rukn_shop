@@ -93,6 +93,10 @@
 
                         <div class="admin-card-body whitespace-pre-line text-sm leading-relaxed text-primary-800" dir="auto">{{ $message->message }}</div>
 
+                        @if (\App\Support\Ai\ProductWriter::enabled())
+                            @include('admin.messages.partials.ai-reply', ['message' => $message])
+                        @endif
+
                         <footer class="flex flex-wrap items-center gap-2 border-t border-primary-800/[0.06] px-5 py-3">
                             <a href="mailto:{{ $message->email }}?subject={{ rawurlencode('Re: ' . ($message->subject ?: 'Rukn')) }}"
                                class="btn-accent btn-sm !h-9 !px-4">

@@ -198,6 +198,9 @@ Route::prefix('{locale}')
 
             // Contact form messages
             Route::resource('messages', AdminContactMessageController::class)->only(['index', 'update', 'destroy'])->middleware('adminSection:messages');
+            // AI: draft a reply to one message (the team edits and sends it themselves).
+            Route::post('/messages/{message}/ai-reply', [\App\Http\Controllers\Admin\ContactReplyController::class, 'store'])
+                ->middleware(['adminSection:messages', 'throttle:10,1'])->name('messages.ai-reply');
 
             // Discount codes
             Route::resource('coupons', \App\Http\Controllers\Admin\CouponController::class)->except(['show', 'create'])->middleware('adminSection:coupons');
