@@ -190,6 +190,9 @@
                 type="checkbox"
                 id="terms"
                 name="terms"
+                value="1"
+                required
+                @checked(old('terms'))
                 class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-md border-primary-800/20 text-accent-400 focus:ring-accent-400/40" />
             <label for="terms" class="cursor-pointer text-sm leading-relaxed text-primary-800/75">
                 {{ __('auth.register.terms_prefix') }}
@@ -198,6 +201,7 @@
                 <a href="{{ r('privacy-policy') }}" target="_blank" rel="noopener" class="font-semibold text-primary-800 underline decoration-accent-400/60 underline-offset-4 transition hover:text-accent-500">{{ __('auth.register.privacy_policy') }}</a>
             </label>
         </div>
+        <x-input-error :messages="$errors->get('terms')" class="-mt-2" />
 
         <button type="submit" class="btn-primary btn-shine w-full">
             {{ __('auth.register.submit') }}

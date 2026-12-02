@@ -41,6 +41,10 @@ class RegisteredUserController extends Controller
             'city' => ['nullable', 'string', 'max:100'],
             'country' => ['nullable', 'string', 'max:100'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            // Explicit consent: terms and privacy policy must be ticked.
+            'terms' => ['accepted'],
+        ], [
+            'terms.accepted' => __('auth.register.terms_required'),
         ]);
 
         $user = User::create([

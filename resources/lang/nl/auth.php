@@ -44,6 +44,7 @@ return [
         'add_more_details' => 'Extra gegevens toevoegen (optioneel)',
         'terms_prefix' => 'Ik ga akkoord met de',
         'terms_of_service' => 'Servicevoorwaarden',
+        'terms_required' => 'Ga akkoord met de servicevoorwaarden en het privacybeleid om een account aan te maken.',
         'privacy_policy' => 'Privacyverklaring',
         'and' => 'en',
         'submit' => 'Account aanmaken',

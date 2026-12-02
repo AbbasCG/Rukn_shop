@@ -141,6 +141,7 @@
                 <p>{{ $p('rights') }}</p>
                 <p class="mt-3">{{ $p('rights_how') }}</p>
                 <p class="mt-3">{{ $p('rights_account') }}</p>
+                <p class="mt-3">{{ $p('children') }}</p>
                 <p class="mt-3">
                     {{ $p('complaint') }}
                     <a href="https://www.autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener noreferrer" class="font-medium text-primary-800 underline decoration-accent-400/60 underline-offset-4 hover:text-accent-500" dir="ltr">autoriteitpersoonsgegevens.nl</a>.

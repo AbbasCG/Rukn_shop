@@ -28,7 +28,7 @@ class WelcomeEmailTest extends TestCase
     {
         return $this->post("/{$locale}/register", [
             'name' => 'Fatima', 'email' => $email, 'phone' => '0612345678',
-            'password' => 'password', 'password_confirmation' => 'password',
+            'password' => 'password', 'password_confirmation' => 'password', 'terms' => '1',
         ]);
     }
 
