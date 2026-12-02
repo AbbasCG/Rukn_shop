@@ -2,8 +2,6 @@
 
 namespace App\Support\Ai;
 
-use Anthropic\Client;
-
 /**
  * Writes a product's texts (name, short and long description, specifications)
  * in Dutch, English and Arabic with Claude:
@@ -187,43 +185,6 @@ class ProductWriter
      */
     protected function ask(string $system, array $content, array $schema): string
     {
-        $client = new Client(apiKey: (string) config('services.anthropic.key'));
-
-        try {
-            $message = $client->beta->messages->create(
-                model: (string) config('services.anthropic.model'),
-                maxTokens: 16000,
-                system: $system,
-                messages: [['role' => 'user', 'content' => $content]],
-                outputConfig: [
-                    'effort' => 'medium',
-                    'format' => ['type' => 'json_schema', 'schema' => $schema],
-                ],
-                // If the model declines, the server retries on a substitute model.
-                fallbacks: 'default',
-                betas: ['server-side-fallback-2026-07-01'],
-            );
-        } catch (\Anthropic\Core\Exceptions\APIStatusException $e) {
-            report($e);
-            throw new ProductWriterException($e->type?->value === 'rate_limit_error' ? 'busy' : 'failed', previous: $e);
-        } catch (\Throwable $e) {
-            report($e);
-            throw new ProductWriterException('failed', previous: $e);
-        }
-
-        if ($message->stopReason === 'refusal') {
-            throw new ProductWriterException('refused');
-        }
-        if ($message->stopReason === 'max_tokens') {
-            throw new ProductWriterException('unreadable');
-        }
-
-        foreach ($message->content as $block) {
-            if ($block->type === 'text') {
-                return $block->text;
-            }
-        }
-
-        throw new ProductWriterException('unreadable');
+        return Claude::json($system, $content, $schema);
     }
 }

@@ -1,6 +1,6 @@
 @php
     // Update this date whenever the policy text or the services used change.
-    $updated = \Carbon\Carbon::parse('2026-11-29')->locale(app()->getLocale())->isoFormat('D MMMM YYYY');
+    $updated = \Carbon\Carbon::parse('2026-12-02')->locale(app()->getLocale())->isoFormat('D MMMM YYYY');
     $business = config('shop.business');
     $email = config('shop.contact_email');
     $online = \App\Support\Payments::onlineEnabled();
@@ -25,6 +25,7 @@
         $online ? ['title' => 'Mollie', 'text' => $p('share_mollie')] : null,
         $r2 ? ['title' => 'Cloudflare', 'text' => $p('share_cloudflare')] : null,
         ['title' => $p('share_carrier_title'), 'text' => $p('share_carrier')],
+        \App\Support\Ai\ProductWriter::enabled() ?['title' => 'Anthropic', 'text' => $p('share_ai')] : null,
         ['title' => $p('share_links_title'), 'text' => $p('share_links')],
     ]));
 

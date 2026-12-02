@@ -50,6 +50,7 @@ return [
         'share_cloudflare' => 'Productfoto\'s en profielfoto\'s worden opgeslagen bij Cloudflare (R2). Als je een profielfoto uploadt, wordt die daar bewaard.',
         'share_carrier_title' => 'Bezorging',
         'share_carrier' => 'De vervoerder die je pakket bezorgt (bijvoorbeeld PostNL of DHL) ontvangt je naam en bezorgadres, en waar nodig je telefoonnummer of e-mailadres voor bezorgberichten.',
+        'share_ai' => 'Als je contact met ons opneemt, kan ons team een AI-assistent (Claude van Anthropic) gebruiken om een concept-antwoord te schrijven. Die ontvangt je bericht en waar nodig de gegevens van je bestellingen, en verwerkt ze namens ons en alleen voor dat doel. Iemand van ons team controleert elk antwoord voordat het wordt verstuurd.',
         'share_links_title' => 'WhatsApp- en deelknoppen',
         'share_links' => 'De WhatsApp-knop en de knoppen om een product te delen openen de betreffende dienst pas als je erop klikt; vanaf dat moment geldt het privacybeleid van die dienst.',
         'transfer' => 'Sommige van deze dienstverleners zijn gevestigd buiten de Europese Economische Ruimte (bijvoorbeeld in de Verenigde Staten). In dat geval gebeurt de doorgifte op basis van het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie.',

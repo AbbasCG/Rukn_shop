@@ -5,12 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\Ai\AiException;
+use App\Support\Ai\AiUsage;
 use App\Support\Ai\ProductWriter;
-use App\Support\Ai\ProductWriterException;
 use App\Support\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 
 /**
  * "Write it for me" on the product form: notes + photos in, texts out.
@@ -51,12 +51,9 @@ class ProductWriterController extends Controller
         }
 
         // Cost guard: a fixed number of AI requests per day for the whole admin panel.
-        $key = 'ai-requests:' . now()->toDateString();
-        $used = (int) Cache::get($key, 0);
-        if ($used >= (int) config('services.anthropic.daily_limit')) {
+        if (! AiUsage::consume()) {
             return response()->json(['message' => __('ai.writer.errors.daily_limit')], 429);
         }
-        Cache::put($key, $used + 1, now()->endOfDay());
 
         $images = [];
         foreach ($request->file('images', []) as $file) {
@@ -82,7 +79,7 @@ class ProductWriterController extends Controller
             $result = $validated['mode'] === 'write'
                 ? $writer->write((string) $validated['notes'], $category, $images)
                 : $writer->complete($texts, $category, $images, (string) ($validated['notes'] ?? ''));
-        } catch (ProductWriterException $e) {
+        } catch (AiException $e) {
             $code = in_array($e->getMessage(), ['busy', 'refused', 'unreadable', 'nothing_to_complete'], true) ? $e->getMessage() : 'failed';
 
             return response()->json(['message' => __('ai.writer.errors.' . $code)], 502);

@@ -50,6 +50,7 @@ return [
         'share_cloudflare' => 'Product photos and profile photos are stored with Cloudflare (R2). If you upload a profile photo, it is stored there.',
         'share_carrier_title' => 'Delivery',
         'share_carrier' => 'The carrier that delivers your parcel (for example PostNL or DHL) receives your name and delivery address, and where needed your phone number or email address for delivery notifications.',
+        'share_ai' => 'When you contact us, our team may use an AI assistant (Claude by Anthropic) to draft a reply. It receives your message and, where needed, the details of your orders, and processes them on our behalf for that purpose only. A member of our team reviews every reply before it is sent.',
         'share_links_title' => 'WhatsApp and sharing buttons',
         'share_links' => 'The WhatsApp button and the buttons to share a product only open the service concerned when you click them; from then on that service\'s own privacy policy applies.',
         'transfer' => 'Some of these providers are based outside the European Economic Area (for example in the United States). In that case the transfer is covered by the EU–US Data Privacy Framework or by the standard contractual clauses of the European Commission.',
