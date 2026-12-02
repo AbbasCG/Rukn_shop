@@ -65,6 +65,7 @@ return [
         'keep_stats' => 'Anonymous visitor statistics: 25 months.',
         'keep_logs' => 'Server logs: for a short period, kept by our hosting provider.',
 
+        'children' => 'Our shop is meant for people aged 16 and over. If you are younger than 16, you may only create an account, place an order, sign up for the newsletter or send us your details with the permission of a parent or guardian. If we learn that we hold data of a child under 16 without that permission, we delete it. Parents can contact us at :email for this.',
         'security_title' => '6. Security',
         'security' => 'The shop only works over an encrypted connection (HTTPS), passwords are stored in encrypted form, links to orders placed without an account are secret and unique, and only authorised staff can see order data.',
 

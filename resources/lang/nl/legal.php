@@ -65,6 +65,7 @@ return [
         'keep_stats' => 'Anonieme bezoekersstatistieken: 25 maanden.',
         'keep_logs' => 'Serverlogs: korte tijd, bewaard door onze hostingpartij.',
 
+        'children' => 'Onze winkel is bedoeld voor mensen van 16 jaar en ouder. Ben je jonger dan 16, dan mag je alleen met toestemming van een ouder of voogd een account aanmaken, bestellen, je aanmelden voor de nieuwsbrief of ons je gegevens sturen. Als we merken dat we zonder die toestemming gegevens hebben van een kind jonger dan 16, verwijderen we die. Ouders kunnen hiervoor contact opnemen via :email.',
         'security_title' => '6. Beveiliging',
         'security' => 'De winkel werkt alleen via een versleutelde verbinding (HTTPS), wachtwoorden worden versleuteld opgeslagen, links naar bestellingen zonder account zijn geheim en uniek, en alleen bevoegde medewerkers kunnen bestelgegevens inzien.',
 

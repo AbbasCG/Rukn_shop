@@ -44,6 +44,7 @@ return [
         'add_more_details' => 'Add additional details (optional)',
         'terms_prefix' => 'I agree to the',
         'terms_of_service' => 'Terms of Service',
+        'terms_required' => 'Please agree to the terms of service and the privacy policy to create an account.',
         'privacy_policy' => 'Privacy Policy',
         'and' => 'and',
         'submit' => 'Create Account',

@@ -77,7 +77,7 @@ class WishlistTest extends TestCase
     public function test_registering_keeps_them_too(): void
     {
         $this->withCookie(Wishlist::COOKIE, (string) $this->abaya->id)->post('/en/register', [
-            'name' => 'Mariam', 'email' => 'm@example.com', 'password' => 'Password-123!', 'password_confirmation' => 'Password-123!',
+            'name' => 'Mariam', 'email' => 'm@example.com', 'password' => 'Password-123!', 'password_confirmation' => 'Password-123!', 'terms' => '1',
         ]);
 
         $user = User::where('email', 'm@example.com')->first();

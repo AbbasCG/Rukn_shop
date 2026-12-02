@@ -38,3 +38,4 @@ rukn_shop_db
 # is public). Copy them by hand to public/fonts/thmanyah/ on the server.
 /public/fonts/thmanyah/*
 !/public/fonts/thmanyah/.gitkeep
+!/public/fonts/thmanyah/LICENSE.md
