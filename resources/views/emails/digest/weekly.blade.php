@@ -97,7 +97,7 @@
     </tr>
 
     {{-- Stock --}}
-    @if (! empty($f['stock']['low']) || ! empty($f['stock']['sold_out']))
+    @if (! empty($f['stock']['low']) || ! empty($f['stock']['sold_out']) || ! empty($f['stock']['forecast']))
         <tr>
             <td style="padding:24px 32px 0;">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FEF3C7; border:1px solid #F5DC8F; border-radius:14px;" dir="{{ $dir }}">
@@ -110,6 +110,12 @@
                             @foreach ($f['stock']['low'] as $product)
                                 <bdi>{{ __('email.new_order.low_stock_line', ['product' => $product['name'], 'count' => $product['stock']]) }}</bdi><br>
                             @endforeach
+                            @if (! empty($f['stock']['forecast']))
+                                <strong style="display:inline-block; margin-top:8px;">{{ __('email.digest.forecast_title') }}</strong><br>
+                                @foreach ($f['stock']['forecast'] as $product)
+                                    <bdi>{{ __('email.digest.forecast_line', ['product' => $product['name'], 'days' => $product['days_left'], 'count' => $product['stock']]) }}</bdi><br>
+                                @endforeach
+                            @endif
                             <a href="{{ $links['products'] }}" style="color:#78350F; font-weight:bold;">{{ __('email.digest.open_stock') }}</a>
                         </td>
                     </tr>

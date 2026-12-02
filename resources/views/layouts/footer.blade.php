@@ -69,6 +69,9 @@
                     <li><a href="{{ r('about') }}" class="{{ $linkClass }}">{{ __('home.nav_about') }}</a></li>
                     <li><a href="{{ r('bakhoor-guide') }}" class="{{ $linkClass }}">{{ __('ui.nav.bakhoor_guide') }}</a></li>
                     <li><a href="{{ r('size-guide') }}" class="{{ $linkClass }}">{{ __('ui.nav.size_guide') }}</a></li>
+                    @if (\Illuminate\Support\Facades\Cache::remember('blog:has-posts', 600, fn () => \App\Models\Post::published()->exists()))
+                        <li><a href="{{ r('blog.index') }}" class="{{ $linkClass }}">{{ __('ai_tools.blog.public_title') }}</a></li>
+                    @endif
                 </ul>
             </div>
 

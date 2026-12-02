@@ -10,6 +10,12 @@
     :heading="__('email.order.greeting', ['name' => $user->name])"
     :intro="__($second ? 'email.cart_reminder.intro_second' : 'email.cart_reminder.intro')">
 
+    @if (! empty($personal))
+        <tr>
+            <td style="padding:12px 32px 0; text-align:{{ $start }}; font-size:15px; line-height:1.7; color:{{ $dark }};" dir="{{ $dir }}">{{ $personal }}</td>
+        </tr>
+    @endif
+
     {{-- Cart lines --}}
     <tr>
         <td style="padding:20px 32px 0;">

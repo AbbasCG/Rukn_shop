@@ -40,6 +40,21 @@ class SeoController extends Controller
                 ];
             });
 
+        $posts = \App\Models\Post::published()->orderBy('id')->get(['id', 'slug', 'updated_at']);
+        if ($posts->isNotEmpty()) {
+            $entries[] = [
+                'urls' => collect($locales)->mapWithKeys(fn ($l) => [$l => route('blog.index', ['locale' => $l])])->all(),
+                'lastmod' => $posts->max('updated_at'),
+            ];
+        }
+        $posts
+            ->each(function (\App\Models\Post $post) use (&$entries, $locales) {
+                $entries[] = [
+                    'urls' => collect($locales)->mapWithKeys(fn ($l) => [$l => route('blog.show', ['locale' => $l, 'post' => $post])])->all(),
+                    'lastmod' => $post->updated_at,
+                ];
+            });
+
         return response()
             ->view('seo.sitemap', ['entries' => $entries], 200)
             ->header('Content-Type', 'application/xml; charset=UTF-8');

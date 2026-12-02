@@ -21,7 +21,7 @@
 @empty
 {!! __('email.digest.no_sales') !!}
 @endforelse
-@if (! empty($f['stock']['low']) || ! empty($f['stock']['sold_out']))
+@if (! empty($f['stock']['low']) || ! empty($f['stock']['sold_out']) || ! empty($f['stock']['forecast']))
 
 {!! __('email.digest.stock_title') !!}
 @foreach ($f['stock']['sold_out'] as $name)
@@ -30,6 +30,12 @@
 @foreach ($f['stock']['low'] as $product)
 - {!! __('email.new_order.low_stock_line', ['product' => $product['name'], 'count' => $product['stock']]) !!}
 @endforeach
+@if (! empty($f['stock']['forecast']))
+{!! __('email.digest.forecast_title') !!}:
+@foreach ($f['stock']['forecast'] as $product)
+- {!! __('email.digest.forecast_line', ['product' => $product['name'], 'days' => $product['days_left'], 'count' => $product['stock']]) !!}
+@endforeach
+@endif
 @endif
 
 {!! __('email.digest.open_reports') !!}: {!! $links['reports'] !!}

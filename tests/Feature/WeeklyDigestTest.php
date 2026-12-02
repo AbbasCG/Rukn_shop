@@ -139,6 +139,23 @@ class WeeklyDigestTest extends TestCase
         Mail::assertQueued(WeeklyDigestMail::class, 2);
     }
 
+    public function test_the_stock_forecast_warns_before_a_bestseller_runs_out(): void
+    {
+        $category = Category::factory()->create();
+        $fast = Product::factory()->for($category)->create(['name' => 'Fast Abaya', 'stock' => 10, 'is_active' => true]);
+        $slow = Product::factory()->for($category)->create(['name' => 'Slow Abaya', 'stock' => 10, 'is_active' => true]);
+        // Fast: 28 sold in four weeks = 1 a day, 10 left = 10 days. Slow: 2 sold = 140 days.
+        $this->order('2026-11-20 10:00', 280, 'Fast Abaya', 28)->items()->update(['product_id' => $fast->id]);
+        $this->order('2026-11-21 10:00', 20, 'Slow Abaya', 2)->items()->update(['product_id' => $slow->id]);
+
+        $facts = WeeklyDigest::lastWeek()->build();
+        $this->assertSame([['name' => 'Fast Abaya', 'stock' => 10, 'days_left' => 10]], $facts['stock']['forecast']);
+
+        $html = (new WeeklyDigestMail($facts))->render();
+        $this->assertStringContainsString('At this pace, almost gone', $html);
+        $this->assertStringContainsString('Fast Abaya: about 10 days left (10 in stock)', $html);
+    }
+
     public function test_the_email_shows_the_numbers_and_the_summary(): void
     {
         $category = Category::factory()->create();

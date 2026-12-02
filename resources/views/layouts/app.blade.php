@@ -38,6 +38,7 @@
 
     </div>
 
+    @include('layouts.partials.assistant')
     @include('layouts.partials.issue-reporter')
 
 </body>

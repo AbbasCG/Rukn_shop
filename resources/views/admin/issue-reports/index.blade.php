@@ -106,6 +106,7 @@
                                 <span class="mt-0.5 flex items-center gap-1.5 text-xs text-primary-800/45">
                                     @unless ($report->read_at)<span class="h-1.5 w-1.5 rounded-full bg-accent-400" aria-hidden="true"></span><span class="sr-only">{{ __('issue_reports.admin.unread_badge') }}</span>@endunless
                                     @if ($report->resolved_at)<span class="pill pill-success !py-0">{{ __('issue_reports.admin.resolved_badge') }}</span>@endif
+                                    @if ($report->ai_priority === 'high')<span class="pill pill-danger !py-0">{{ __('ai_tools.issues.priorities.high') }}</span>@endif
                                     <span class="truncate" dir="ltr">{{ parse_url($report->page_url, PHP_URL_PATH) ?: '/' }}</span>
                                 </span>
                             </span>
@@ -137,6 +138,22 @@
 
                         <div class="admin-card-body space-y-4">
                             <p class="whitespace-pre-line text-sm leading-relaxed text-primary-800" dir="auto">{{ $report->description }}</p>
+
+                            @if ($aiSummary = \App\Support\Ai\Ai::text($report->ai_summary))
+                                <div class="rounded-2xl bg-accent-50/50 p-4 text-sm ring-1 ring-accent-400/20">
+                                    <p class="flex flex-wrap items-center gap-2 font-semibold text-primary-800">
+                                        @include('admin.partials.icon', ['name' => 'sparkles', 'class' => 'h-4 w-4 text-accent-500'])
+                                        {{ __('ai_tools.issues.title') }}
+                                        @if ($report->ai_priority)
+                                            <span class="pill {{ ['high' => 'pill-danger', 'medium' => 'pill-warning', 'low' => 'pill-neutral'][$report->ai_priority] ?? 'pill-neutral' }}">{{ __('ai_tools.issues.priorities.' . $report->ai_priority) }}</span>
+                                        @endif
+                                    </p>
+                                    <p class="mt-2 text-primary-800/85">{{ $aiSummary }}</p>
+                                    @if ($aiCause = \App\Support\Ai\Ai::text($report->ai_cause))
+                                        <p class="mt-1.5 text-primary-800/65"><span class="font-medium">{{ __('ai_tools.issues.cause') }}:</span> {{ $aiCause }}</p>
+                                    @endif
+                                </div>
+                            @endif
 
                             @if ($report->screenshot_path)
                                 <a href="{{ r('admin.issue-reports.screenshot', ['report' => $report]) }}" target="_blank" rel="noopener"

@@ -57,6 +57,17 @@
                     </header>
 
                     <div class="mx-5 mt-4 flex-1 whitespace-pre-line rounded-xl bg-sand-50 p-4 text-sm leading-relaxed text-primary-800 {{ $review->comment ? '' : 'italic text-primary-800/50' }}" dir="auto">{{ $review->comment ?: __('reviews.admin.no_comment') }}</div>
+                    @if ($review->ai_flag && $review->ai_flag !== 'ok')
+                        <p class="mx-5 mt-2 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                            @include('admin.partials.icon', ['name' => 'sparkles', 'class' => 'mt-0.5 h-3.5 w-3.5 shrink-0'])
+                            <span><strong class="font-semibold">{{ __('ai_tools.reviews.flags.' . $review->ai_flag) }}</strong>@if ($reason = \App\Support\Ai\Ai::text($review->ai_reason)): {{ $reason }}@endif</span>
+                        </p>
+                    @elseif ($review->ai_flag === 'ok' && $review->status === 'pending')
+                        <p class="mx-5 mt-2 inline-flex items-center gap-1.5 self-start text-xs text-emerald-700">
+                            @include('admin.partials.icon', ['name' => 'check', 'class' => 'h-3.5 w-3.5'])
+                            {{ __('ai_tools.reviews.looks_fine') }}
+                        </p>
+                    @endif
 
                     <footer class="mt-4 flex flex-wrap items-center gap-2 border-t border-primary-800/[0.06] px-5 py-3">
                         <div class="me-auto min-w-0 text-xs text-primary-800/50">

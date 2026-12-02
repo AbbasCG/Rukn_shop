@@ -20,7 +20,7 @@ return [
         ],
         'meta_steps' => [
             'ادخل إلى business.facebook.com ← Commerce Manager وأنشئ كتالوجاً (النوع: e-commerce).',
-            'Catalogue ← Data sources ← Add items ← Data feed ← "Use a URL".',
+            'في Commerce Manager: Catalogue ← Data sources ← Add items ← Data feed ← "Use a URL".',
             'الصق رابط الكتالوج (الهولندي أو لغة متابعيك)، واختر العملة EUR والتحديث كل يوم.',
             'اربط الكتالوج بحساب Instagram من Commerce Manager ← Settings، ثم فعّل وسم المنتجات في Instagram.',
             'Meta تراجع المتجر أولاً؛ بعد الموافقة تستطيع وسم المنتجات في المنشورات والقصص.',

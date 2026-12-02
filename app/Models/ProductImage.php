@@ -18,6 +18,7 @@ class ProductImage extends Model
     protected $fillable = [
         'product_id',
         'path',
+        'alt',
         'is_primary',
     ];
 
@@ -28,7 +29,16 @@ class ProductImage extends Model
      */
     protected $casts = [
         'is_primary' => 'boolean',
+        'alt' => 'array',
     ];
+
+    /** Description of the photo in the current language (written by AI or the owner), or null. */
+    public function altText(?string $locale = null): ?string
+    {
+        $alt = ($this->alt ?? [])[$locale ?? app()->getLocale()] ?? null;
+
+        return filled($alt) ? $alt : null;
+    }
 
     /**
      * Get the product that owns this image.

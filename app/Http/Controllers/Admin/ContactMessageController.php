@@ -10,17 +10,20 @@ class ContactMessageController extends Controller
 {
     public function index(Request $request)
     {
-        $filter = $request->query('filter') === 'unread' ? 'unread' : 'all';
+        $filter = in_array($request->query('filter'), ['unread', 'urgent'], true) ? $request->query('filter') : 'all';
 
         $messages = ContactMessage::query()
             ->when($filter === 'unread', fn ($q) => $q->unread())
+            // Urgent (sorted by AI) and not answered yet.
+            ->when($filter === 'urgent', fn ($q) => $q->where('ai_priority', 'urgent')->unread())
             ->latest()
             ->paginate(20)
             ->withQueryString();
 
         $unreadCount = ContactMessage::unread()->count();
+        $urgentCount = ContactMessage::unread()->where('ai_priority', 'urgent')->count();
 
-        return view('admin.messages.index', compact('messages', 'unreadCount', 'filter'));
+        return view('admin.messages.index', compact('messages', 'unreadCount', 'urgentCount', 'filter'));
     }
 
     /**

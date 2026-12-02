@@ -23,6 +23,8 @@ class Review extends Model
         'rating',
         'comment',
         'status',
+        'ai_flag',
+        'ai_reason',
         'locale',
         'approved_at',
     ];
@@ -30,6 +32,7 @@ class Review extends Model
     protected $casts = [
         'rating' => 'integer',
         'approved_at' => 'datetime',
+        'ai_reason' => 'array',
     ];
 
     public function scopeApproved(Builder $query): Builder

@@ -67,6 +67,49 @@ class ProductSpreadsheetTest extends TestCase
         ]);
     }
 
+    public function test_ai_maps_a_file_with_another_layout_once_per_file(): void
+    {
+        config(['services.anthropic.key' => 'test-key', 'services.anthropic.daily_limit' => 60]);
+        $fake = new \Tests\Support\FakeAi(['import' => [
+            'products_sheet' => 'Leverancier',
+            'products_columns' => [
+                ['from' => 'artikel', 'to' => 'name'], ['from' => 'groep', 'to' => 'category'],
+                ['from' => 'verkoopprijs', 'to' => 'price'], ['from' => 'voorraad', 'to' => 'stock'],
+                ['from' => 'inkoopprijs', 'to' => 'price'], // a second column for price is ignored
+            ],
+            'variants_sheet' => '',
+            'variants_columns' => [],
+        ]]);
+        $this->app->instance(\App\Support\Ai\Ai::class, $fake);
+
+        $path = $this->xlsx(['Leverancier' => [
+            ['Artikel', 'Groep', 'Verkoopprijs', 'Inkoopprijs', 'Voorraad'],
+            ['Linnen abaya', 'Abaya', '89,00', '30', 4],
+        ]]);
+        $this->upload($path)->assertRedirect();
+
+        $this->actingAs($this->admin)->get('/en/admin/products-excel/preview')->assertOk()
+            ->assertSee('AI matched its columns')->assertSee('Linnen abaya');
+        $this->actingAs($this->admin)->post('/en/admin/products-excel/apply')->assertRedirect();
+
+        $product = Product::where('name', 'Linnen abaya')->sole();
+        $this->assertSame(89.0, (float) $product->price);
+        $this->assertSame(4, (int) $product->stock);
+        $this->assertCount(1, $fake->calls, 'preview and apply share one AI answer');
+        $this->assertStringContainsString('inkoopprijs', $fake->prompt('import'));
+    }
+
+    public function test_our_own_layout_never_asks_the_ai(): void
+    {
+        config(['services.anthropic.key' => 'test-key']);
+        $fake = new \Tests\Support\FakeAi([]);
+        $this->app->instance(\App\Support\Ai\Ai::class, $fake);
+
+        $this->upload($this->xlsx(['Products' => [ProductSpreadsheet::PRODUCT_COLUMNS, [$this->mabkhara->id, 'Gold Mabkhara', 'Abaya', 31, 5, 'yes', 'Gold', '', '', '']]]));
+        $this->actingAs($this->admin)->get('/en/admin/products-excel/preview')->assertOk();
+        $this->assertSame([], $fake->calls);
+    }
+
     public function test_export_has_every_product_and_variant(): void
     {
         $response = $this->actingAs($this->admin)->get('/en/admin/products-excel/download')->assertOk();

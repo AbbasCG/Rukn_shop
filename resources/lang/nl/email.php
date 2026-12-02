@@ -150,6 +150,8 @@ return [
         'no_sales' => 'Geen verkopen deze week.',
         'stock_title' => 'Voorraad vraagt aandacht',
         'open_stock' => 'Open de producten met lage voorraad',
+        'forecast_title' => 'Op dit tempo bijna op',
+        'forecast_line' => ':product: nog ongeveer :days dagen (:count op voorraad)',
         'todo_title' => 'Wacht op jou',
         'todo_reviews' => '{1} 1 review wacht op goedkeuring|[2,*] :count reviews wachten op goedkeuring',
         'todo_messages' => '{1} 1 ongelezen bericht|[2,*] :count ongelezen berichten',

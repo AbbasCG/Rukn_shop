@@ -95,6 +95,15 @@ class ProductSpreadsheet
             return $plan;
         }
 
+        // Not our layout (another shop's export, a supplier list): let the AI
+        // map the sheets and columns, then check everything as usual.
+        if (! self::recognised($sheets) && ($mapping = app(\App\Support\Ai\ColumnMapper::class)->map(self::named($sheets), (string) md5_file($path)))) {
+            $sheets = self::remap($sheets, $mapping);
+            $plan['warnings'][] = __('product_import.ai_mapped', [
+                'columns' => collect($mapping['products']['columns'])->map(fn ($to, $from) => "$from → $to")->implode(', '),
+            ]);
+        }
+
         $productRows = $sheets['products'] ?? null;
         if ($productRows === null) {
             $plan['errors'][] = __('product_import.errors.no_products_sheet');
@@ -324,6 +333,45 @@ class ProductSpreadsheet
 
     // ---- Helpers ----
 
+    /** Our own layout: a products sheet with at least a name or id column. */
+    private static function recognised(array $sheets): bool
+    {
+        if (! isset($sheets['products'])) {
+            return false;
+        }
+        $first = $sheets['products'] ? reset($sheets['products']) : null;
+
+        return $first === null || array_intersect(['id', 'name'], array_keys((array) $first)) !== [];
+    }
+
+    /** Sheets by their name in the file (for the AI). */
+    private static function named(array $sheets): array
+    {
+        return collect($sheets)->mapWithKeys(fn ($rows, $key) => [str_starts_with($key, 'other:') ? substr($key, 6) : $key => $rows])->all();
+    }
+
+    /** Rename the mapped sheets' columns to ours; unmapped columns are dropped. */
+    private static function remap(array $sheets, array $mapping): array
+    {
+        $named = self::named($sheets);
+        $result = [];
+        foreach (['products', 'variants'] as $kind) {
+            if (! isset($mapping[$kind])) {
+                continue;
+            }
+            $result[$kind] = array_map(function (array $row) use ($mapping, $kind) {
+                $out = [];
+                foreach ($mapping[$kind]['columns'] as $from => $to) {
+                    $out[$to] = $row[$from] ?? null;
+                }
+
+                return $out;
+            }, $named[$mapping[$kind]['sheet']] ?? []);
+        }
+
+        return $result;
+    }
+
     /** @return array<string, array<int, array<string, mixed>>> sheet key => [excel row number => [column => value]] */
     private static function read(string $path): array
     {
@@ -335,11 +383,9 @@ class ProductSpreadsheet
             $key = match (Str::lower(trim($sheet->getName()))) {
                 'products', 'producten', 'المنتجات' => 'products',
                 'variants', 'varianten', 'المقاسات' => 'variants',
-                default => null,
+                // Other sheets are kept for the AI column mapping (another layout).
+                default => 'other:' . trim($sheet->getName()),
             };
-            if ($key === null) {
-                continue;
-            }
 
             $headers = null;
             $rows = [];

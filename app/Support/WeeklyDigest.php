@@ -28,6 +28,30 @@ class WeeklyDigest
         return new self($monday, $monday->copy()->addDays(6));
     }
 
+    /**
+     * Products that run out within three weeks at the pace of the last four
+     * weeks of sales: name, stock and days left, soonest first.
+     *
+     * @return list<array{name: string, stock: int, days_left: int}>
+     */
+    public function forecast(Carbon $until, int $withinDays = 21): array
+    {
+        $sold = OrderItem::query()
+            ->whereIn('order_id', SalesReport::salesQuery()->whereBetween('created_at', [$until->copy()->subDays(28), $until])->select('id'))
+            ->whereNotNull('product_id')
+            ->selectRaw('product_id, SUM(quantity) as units')
+            ->groupBy('product_id')
+            ->pluck('units', 'product_id');
+        if ($sold->isEmpty()) {
+            return [];
+        }
+
+        return Product::where('is_active', true)->where('stock', '>', 0)->whereIn('id', $sold->keys())->get(['id', 'name', 'stock', 'translations'])
+            ->map(fn (Product $p) => ['name' => $p->name, 'stock' => (int) $p->stock, 'days_left' => (int) floor($p->stock / ((int) $sold[$p->id] / 28))])
+            ->filter(fn ($row) => $row['days_left'] <= $withinDays)
+            ->sortBy('days_left')->values()->take(8)->all();
+    }
+
     public function build(): array
     {
         $sales = (new SalesReport($this->from, $this->to))->build();
@@ -66,6 +90,7 @@ class WeeklyDigest
                 'threshold' => $threshold,
                 'low' => $lowStock->map(fn (Product $p) => ['name' => $p->name, 'stock' => (int) $p->stock])->all(),
                 'sold_out' => $soldOut->map(fn (Product $p) => $p->name)->all(),
+                'forecast' => $this->forecast($end),
             ],
             'reviews' => [
                 'new' => (clone $reviews)->count(),

@@ -2,6 +2,10 @@
 {!! __('email.order.greeting', ['name' => $user->name]) !!}
 
 {!! __($second ? 'email.cart_reminder.intro_second' : 'email.cart_reminder.intro') !!}
+@if (! empty($personal))
+
+{!! $personal !!}
+@endif
 
 @foreach ($lines as $cartLine)
 - {!! $cartLine->product->name !!}@if ($cartLine->variant) ({!! $cartLine->variant->label() !!})@endif — {!! (int) $cartLine->quantity !!} × {!! money($cartLine->unitPrice()) !!}

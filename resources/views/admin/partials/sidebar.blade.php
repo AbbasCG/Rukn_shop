@@ -6,6 +6,7 @@
             ['label' => __('admin.sidebar.items.dashboard'), 'route' => 'admin.dashboard', 'icon' => 'home'],
             ['label' => __('admin.sidebar.items.reports'), 'route' => 'admin.reports.index', 'icon' => 'chart-bar', 'can' => 'reports'],
             ['label' => __('visitors.title'), 'route' => 'admin.visitors.index', 'icon' => 'eye', 'can' => 'reports'],
+            ...(\App\Support\Ai\Ai::enabled() ? [['label' => __('ai_tools.hub.tool_ask'), 'route' => 'admin.ai.ask', 'icon' => 'sparkles', 'can' => 'reports']] : []),
         ],
         'catalog' => [
             ['label' => __('admin.sidebar.items.products'), 'route' => 'admin.products.index', 'icon' => 'archive-box', 'can' => 'products'],
@@ -20,10 +21,13 @@
         ],
         'customers' => [
             ['label' => __('admin.sidebar.items.messages'), 'route' => 'admin.messages.index', 'icon' => 'inbox', 'can' => 'messages', 'badge' => fn () => \App\Models\ContactMessage::unread()->count()],
+            ...(\App\Support\Ai\Ai::enabled() ? [['label' => __('ai_tools.hub.tool_whatsapp'), 'route' => 'admin.ai.whatsapp', 'icon' => 'chat', 'can' => 'messages']] : []),
             ['label' => __('newsletter.admin.title'), 'route' => 'admin.newsletters.index', 'icon' => 'envelope', 'can' => 'newsletter'],
+            ['label' => __('ai_tools.blog.title'), 'route' => 'admin.posts.index', 'icon' => 'document-text', 'can' => 'newsletter'],
             ['label' => __('admin.sidebar.items.users'), 'route' => 'admin.users.index', 'icon' => 'users', 'can' => 'owner'],
         ],
         'system' => [
+            ...(\App\Support\Ai\Ai::enabled() ? [['label' => __('ai_tools.hub.title'), 'route' => 'admin.ai.index', 'icon' => 'sparkles', 'can' => 'owner']] : []),
             ['label' => __('issue_reports.admin.title'), 'route' => 'admin.issue-reports.index', 'icon' => 'photo', 'can' => 'owner', 'badge' => fn () => \App\Models\IssueReport::unread()->count()],
             ['label' => __('staff.activity.title'), 'route' => 'admin.activity.index', 'icon' => 'clock', 'can' => 'owner'],
         ],

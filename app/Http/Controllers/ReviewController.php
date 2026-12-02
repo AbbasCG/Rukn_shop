@@ -42,12 +42,13 @@ class ReviewController extends Controller
             'product_id.in' => __('reviews.form.already_reviewed'),
         ]);
 
-        Review::create($validated + [
+        $review = Review::create($validated + [
             'order_id' => $order->id,
             'user_id' => $order->user_id,
             'status' => 'pending',
             'locale' => app()->getLocale(),
         ]);
+        \App\Jobs\AiBackgroundTask::start('review_check', $review);
 
         return redirect()->to($order->reviewUrl($locale))->with('status', __('reviews.form.thanks'));
     }

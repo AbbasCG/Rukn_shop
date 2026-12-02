@@ -86,7 +86,7 @@ export default function issueReporter(config) {
                 height,
                 scale,
                 backgroundColor: getComputedStyle(document.body).backgroundColor || '#ffffff',
-                filter: (node) => !(node instanceof Element && node.hasAttribute('data-issue-reporter')),
+                filter: (node) => !(node instanceof Element && (node.hasAttribute('data-issue-reporter') || node.hasAttribute('data-screenshot-ignore'))),
                 // Alpine attributes (:class, @click, x-on:…) are not valid XML names and
                 // make the whole picture blank, so the copy drops them.
                 onCloneEachNode: stripAlpine,

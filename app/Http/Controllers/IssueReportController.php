@@ -37,7 +37,7 @@ class IssueReportController extends Controller
             );
         }
 
-        IssueReport::create([
+        $report = IssueReport::create([
             'user_id' => $user?->id,
             'email' => $validated['email'] ?? null,
             'description' => $validated['description'],
@@ -48,6 +48,7 @@ class IssueReportController extends Controller
             'user_agent' => Str::limit((string) $request->userAgent(), 490, ''),
             'locale' => app()->getLocale(),
         ]);
+        \App\Jobs\AiBackgroundTask::start('issue', $report);
 
         return response()->json(['message' => __('issue_reports.widget.sent')], 201);
     }

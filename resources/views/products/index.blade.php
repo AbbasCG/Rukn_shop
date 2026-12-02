@@ -350,6 +350,9 @@
             <div class="mb-8 flex flex-col gap-4">
                 <p class="text-sm text-primary-800/60">
                     {{ __('shop.showing') }} <span class="font-semibold text-primary-800" dir="ltr">{{ $products->firstItem() ?? 0 }}–{{ $products->lastItem() ?? 0 }}</span> {{ __('shop.of') }} <span class="font-semibold text-primary-800">{{ $products->total() }}</span> {{ __('shop.products') }}
+                    @if(request('q') && ($aiSearch ?? false))
+                        <span class="mt-1 block">{{ __('ai_tools.search.note', ['query' => request('q')]) }}</span>
+                    @endif
                     @if(request('q') && $correctedQuery)
                         <span class="mt-1 block">{{ __('shop.search_corrected', ['query' => request('q')]) }} <span class="font-semibold text-primary-800">{{ $correctedQuery }}</span></span>
                     @endif

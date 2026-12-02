@@ -57,6 +57,7 @@ return [
         'slug_taken' => 'the link name ":slug" is already used',
         'unknown_variant' => 'there is no size/colour with variant_id ":id"',
     ],
+    'ai_mapped' => 'This file has another layout, so AI matched its columns: :columns. Check the preview carefully before applying.',
     'warnings' => [
         'hidden_without_photo' => '":name" has no image_url and is created hidden.',
     ],

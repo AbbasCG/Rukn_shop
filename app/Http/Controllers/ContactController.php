@@ -37,6 +37,7 @@ class ContactController extends Controller
             'user_id' => Auth::id(),
             'locale' => app()->getLocale(),
         ]);
+        \App\Jobs\AiBackgroundTask::start('message', $message);
 
         $recipient = config('shop.contact_email');
         if (filled($recipient)) {

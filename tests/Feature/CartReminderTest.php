@@ -118,6 +118,28 @@ class CartReminderTest extends TestCase
         $this->assertSame('Je winkelwagen wacht nog op je', (new CartReminder($this->customer, 2))->envelope()->subject);
     }
 
+    public function test_the_ai_adds_a_personal_line_only_when_switched_on(): void
+    {
+        config(['services.anthropic.key' => 'test-key', 'services.anthropic.daily_limit' => 60]);
+        $fake = new \Tests\Support\FakeAi(['cart_line' => ['sentence' => 'De gouden mabkhara vult je huis met bakhoor.']]);
+        $this->app->instance(\App\Support\Ai\Ai::class, $fake);
+        $owner = $this->cartLineOwner();
+
+        (new CartReminder($owner, 1))->assertDontSeeInHtml('vult je huis');
+        $this->assertSame([], $fake->calls, 'off by default');
+
+        \App\Support\Ai\Ai::set('cart_lines', true);
+        (new CartReminder($owner, 1))->assertSeeInHtml('De gouden mabkhara vult je huis met bakhoor.');
+        $prompt = $fake->prompt('cart_line');
+        $this->assertStringContainsString('Gold Mabkhara', $prompt);
+        $this->assertStringNotContainsString('f@example.com', $prompt);
+        $this->assertStringNotContainsString($owner->name, $prompt);
+
+        // A failing AI never stops the email.
+        $fake->answers = [];
+        (new CartReminder($owner, 1))->assertSeeInHtml('Gold Mabkhara');
+    }
+
     private function cartLineOwner(): User
     {
         $this->cartLine();
