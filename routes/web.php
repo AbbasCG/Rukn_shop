@@ -231,6 +231,17 @@ Route::prefix('{locale}')
                 // Who changed what.
                 Route::get('/activity', [\App\Http\Controllers\Admin\ActivityController::class, 'index'])->name('activity.index');
 
+                // How the Monday summary email looks, with last week's numbers (?ai=1 adds the AI summary).
+                Route::get('/weekly-digest/preview', function (\Illuminate\Http\Request $request) {
+                    $facts = \App\Support\WeeklyDigest::lastWeek()->build();
+                    $ai = null;
+                    if ($request->boolean('ai') && \App\Support\Ai\ProductWriter::enabled() && \App\Support\Ai\AiUsage::consume()) {
+                        $ai = rescue(fn () => app(\App\Support\Ai\DigestWriter::class)->write($facts, (string) (config('shop.order_notifications.locale') ?: config('app.locale'))), null, false);
+                    }
+
+                    return new \App\Mail\WeeklyDigestMail($facts, $ai);
+                })->name('weekly-digest.preview');
+
                 // Reported problems (screenshot + description) and who sees the button.
                 Route::put('/issue-reports/settings', [\App\Http\Controllers\Admin\IssueReportController::class, 'settings'])->name('issue-reports.settings');
                 Route::get('/issue-reports/{report}/screenshot', [\App\Http\Controllers\Admin\IssueReportController::class, 'screenshot'])->whereNumber('report')->name('issue-reports.screenshot');
