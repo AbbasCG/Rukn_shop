@@ -27,5 +27,8 @@ Schedule::command('cart:send-reminders')->hourly()->withoutOverlapping();
 // Newsletters go out in batches (SHOP_NEWSLETTER_PER_HOUR).
 Schedule::command('newsletter:send-batch')->everyFiveMinutes()->withoutOverlapping();
 
+// Monday morning summary of last week for the staff (with an AI summary when the key is set).
+Schedule::command('shop:weekly-digest')->weeklyOn(1, '08:00')->timezone('Europe/Amsterdam')->withoutOverlapping();
+
 // Country lookup for the visitor statistics (free DB-IP Lite database, monthly).
 Schedule::command('visitors:update-geoip')->monthlyOn(3, '04:17');
