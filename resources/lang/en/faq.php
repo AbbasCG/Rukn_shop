@@ -13,6 +13,10 @@ return [
             'q' => 'Can I return a product?',
             'a' => 'Yes. You can return items within :return_days days of receiving them, unused and in their original packaging. Return shipping is at your own cost. Contact us first and we will explain how to send it back.',
         ],
+        'exchange' => [
+            'q' => 'Can I exchange an item for another size or colour?',
+            'a' => 'Yes. Within :return_days days of receiving your order you can exchange an item for another size or colour, as long as it is unused, in its original packaging and the new size or colour is in stock. Your first exchange is completely free: we send you a free return label and ship the new item at no cost. Contact us first and we will arrange it.',
+        ],
         'tracking' => [
             'q' => 'How can I follow my order?',
             'a' => 'Log in and go to My orders to see the status of each order. Questions about a delivery? Contact us and we will look into it.',

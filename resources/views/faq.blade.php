@@ -4,6 +4,7 @@
         'shipping' => 'delivery',
         'tracking' => 'delivery',
         'returns' => 'returns',
+        'exchange' => 'returns',
         'modify' => 'returns',
         'payment' => 'payment',
         'support' => 'help',

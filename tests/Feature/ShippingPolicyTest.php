@@ -110,4 +110,14 @@ class ShippingPolicyTest extends TestCase
                 ->assertDontSee('Express options');
         }
     }
+
+    public function test_the_faq_explains_exchanges_in_every_language(): void
+    {
+        $this->get('/en/faq')->assertOk()->assertSee('id="faq-exchange"', false)
+            ->assertSee('Can I exchange an item for another size or colour?')
+            ->assertSee('Within 14 days of receiving your order')
+            ->assertSee('Your first exchange is completely free');
+        $this->get('/nl/faq')->assertOk()->assertSee('Kan ik een artikel ruilen voor een andere maat of kleur?')->assertSee('Binnen 14 dagen');
+        $this->get('/ar/faq')->assertOk()->assertSee('هل يمكنني تبديل القطعة بمقاس أو لون آخر؟')->assertSee('خلال 14 يوماً');
+    }
 }
