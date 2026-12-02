@@ -33,7 +33,7 @@
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#FBF8F3">
     <title>{{ __("errors.$code.title") }} – {{ __('seo.site_name') }}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+    @include('layouts.partials.icons')
     @include('layouts.partials.fonts')
     @vite(['resources/css/app.css'])
     @include('layouts.partials.arabic-fonts')
