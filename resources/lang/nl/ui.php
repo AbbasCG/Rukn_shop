@@ -12,6 +12,7 @@ return [
     ],
     'nav' => [
         'collections' => 'Collecties',
+        'mabkharas' => "Mabkhara's",
         'bakhoor_guide' => 'Bakhoor-gids',
         'size_guide' => 'Maattabel',
         'shipping_returns' => 'Verzenden & retourneren',

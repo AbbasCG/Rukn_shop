@@ -12,6 +12,7 @@ return [
     ],
     'nav' => [
         'collections' => 'المجموعات',
+        'mabkharas' => 'المباخر',
         'bakhoor_guide' => 'دليل البخور',
         'size_guide' => 'دليل المقاسات',
         'shipping_returns' => 'الشحن والإرجاع',

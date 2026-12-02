@@ -56,4 +56,16 @@ class MabkharaPageTest extends TestCase
     {
         $this->get('/sitemap.xml')->assertOk()->assertSee('/mabkharas', false);
     }
+
+    public function test_the_menu_and_footer_link_to_the_page(): void
+    {
+        foreach (['ar' => 'المباخر', 'en' => 'Mabkharas', 'nl' => "Mabkhara's"] as $locale => $label) {
+            $html = $this->get("/$locale/about")->assertOk()->getContent();
+            $this->assertSame(3, substr_count($html, 'href="' . route('mabkharas', ['locale' => $locale]) . '"'), "desktop menu, mobile menu and footer in $locale");
+            $this->assertStringContainsString(e($label), $html);
+        }
+
+        // The current page is marked in the menu.
+        $this->get('/en/mabkharas')->assertOk()->assertSee('aria-current="page"', false);
+    }
 }

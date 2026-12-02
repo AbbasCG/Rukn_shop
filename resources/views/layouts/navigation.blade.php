@@ -13,6 +13,7 @@
     $links = [
         ['route' => 'home', 'label' => __('home.nav_home'), 'active' => request()->routeIs('home')],
         ['route' => 'products.index', 'label' => __('home.nav_shop'), 'active' => request()->routeIs('products.*')],
+        ['route' => 'mabkharas', 'label' => __('ui.nav.mabkharas'), 'active' => request()->routeIs('mabkharas')],
         ['route' => 'collections', 'label' => __('ui.nav.collections'), 'active' => request()->routeIs('collections')],
         ['route' => 'bakhoor-guide', 'label' => __('ui.nav.bakhoor_guide'), 'active' => request()->routeIs('bakhoor-guide')],
         ['route' => 'about', 'label' => __('home.nav_about'), 'active' => request()->routeIs('about')],

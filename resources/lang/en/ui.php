@@ -12,6 +12,7 @@ return [
     ],
     'nav' => [
         'collections' => 'Collections',
+        'mabkharas' => 'Mabkharas',
         'bakhoor_guide' => 'Bakhoor guide',
         'size_guide' => 'Size guide',
         'shipping_returns' => 'Shipping & returns',
