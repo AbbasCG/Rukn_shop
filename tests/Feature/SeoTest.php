@@ -44,7 +44,7 @@ class SeoTest extends TestCase
             ->assertSee('hreflang="ar" href="' . url('/ar') . '"', false)
             ->assertSee('hreflang="x-default" href="' . url('/nl') . '"', false)
             ->assertSee('<meta property="og:locale" content="ar_AR">', false)
-            ->assertSee('<meta property="og:image" content="' . asset('images/banner.jpg') . '">', false)
+            ->assertSee('<meta property="og:image" content="' . asset('images/og/og-ar.jpg') . '">', false)
             ->assertSee('<meta name="robots" content="index, follow">', false);
     }
 
@@ -184,5 +184,35 @@ class SeoTest extends TestCase
             $this->assertFileExists(public_path("fonts/signika/signika-latin-ext-{$weight}-normal.woff2"));
         }
         $this->assertFileExists(public_path('fonts/tilt-warp/tilt-warp-latin-400-normal.woff2'));
+    }
+
+    public function test_link_previews_have_a_sized_image_per_language_and_a_small_logo(): void
+    {
+        foreach (['nl', 'en', 'ar'] as $locale) {
+            $this->assertSame([1200, 630], array_slice(getimagesize(public_path("images/og/og-{$locale}.jpg")), 0, 2));
+
+            $this->get("/{$locale}")
+                ->assertOk()
+                ->assertSee('<meta property="og:image" content="' . asset("images/og/og-{$locale}.jpg") . '">', false)
+                ->assertSee('<meta property="og:image:width" content="1200">', false)
+                ->assertSee('<meta property="og:image:height" content="630">', false)
+                ->assertSee('<meta property="og:image:alt"', false)
+                ->assertSee('<link rel="apple-touch-icon" href="' . asset('apple-touch-icon.png') . '">', false)
+                ->assertSee('"logo":"' . asset('images/icon-512.png') . '"', false);
+        }
+
+        $this->assertGreaterThan(0, filesize(public_path('favicon.ico')));
+        $this->assertSame([180, 180], array_slice(getimagesize(public_path('apple-touch-icon.png')), 0, 2));
+        $this->assertSame([512, 512], array_slice(getimagesize(public_path('images/icon-512.png')), 0, 2));
+        $this->assertJson(file_get_contents(public_path('site.webmanifest')));
+    }
+
+    public function test_an_svg_placeholder_is_not_used_as_a_share_image(): void
+    {
+        $product = $this->product();
+
+        $this->get('/nl/products/' . $product->slug)
+            ->assertOk()
+            ->assertDontSee('property="og:image" content="' . asset('images/placeholder.svg'), false);
     }
 }

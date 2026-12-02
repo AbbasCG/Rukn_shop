@@ -8,7 +8,7 @@
     <title>{{ $title }} | Rukn Admin</title>
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#151314">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+    @include('layouts.partials.icons')
     <script>document.documentElement.classList.add('js')</script>
     @include('layouts.partials.fonts')
     @vite(['resources/css/app.css', 'resources/js/app.js'])

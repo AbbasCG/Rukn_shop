@@ -15,7 +15,7 @@
     <!-- Fonts -->
     @include('layouts.partials.fonts')
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+    @include('layouts.partials.icons')
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
