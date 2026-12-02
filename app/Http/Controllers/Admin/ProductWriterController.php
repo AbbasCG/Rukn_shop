@@ -18,8 +18,6 @@ use Illuminate\Http\Request;
  */
 class ProductWriterController extends Controller
 {
-    /** Photos are scaled down to this long edge before they are sent (enough for the model, cheaper). */
-    private const IMAGE_EDGE = 1280;
 
     public function store(Request $request, ProductWriter $writer): JsonResponse
     {
@@ -57,7 +55,7 @@ class ProductWriterController extends Controller
 
         $images = [];
         foreach ($request->file('images', []) as $file) {
-            $images[] = $this->prepare((string) file_get_contents($file->getRealPath()));
+            $images[] = \App\Support\Ai\Images::fromBytes((string) file_get_contents($file->getRealPath()));
         }
         // On the edit page, the product's saved photos count too.
         if (! empty($validated['product_id']) && count($images) < ProductWriter::MAX_IMAGES) {
@@ -65,7 +63,7 @@ class ProductWriterController extends Controller
             foreach ($paths->take(ProductWriter::MAX_IMAGES - count($images)) as $path) {
                 $bytes = rescue(fn () => Media::disk()->get($path), null, false);
                 if ($bytes) {
-                    $images[] = $this->prepare($bytes);
+                    $images[] = \App\Support\Ai\Images::fromBytes($bytes);
                 }
             }
         }
@@ -88,32 +86,4 @@ class ProductWriterController extends Controller
         return response()->json($result);
     }
 
-    /**
-     * Scale a photo down to IMAGE_EDGE and re-encode it as JPEG.
-     *
-     * @return array{data: string, mediaType: string}|null
-     */
-    private function prepare(string $bytes): ?array
-    {
-        $image = @imagecreatefromstring($bytes);
-        if ($image === false) {
-            return null;
-        }
-
-        $width = imagesx($image);
-        $height = imagesy($image);
-        $scale = min(1, self::IMAGE_EDGE / max($width, $height));
-        if ($scale < 1) {
-            $resized = imagescale($image, (int) round($width * $scale), (int) round($height * $scale));
-            imagedestroy($image);
-            $image = $resized;
-        }
-
-        ob_start();
-        imagejpeg($image, null, 85);
-        $jpeg = (string) ob_get_clean();
-        imagedestroy($image);
-
-        return ['data' => base64_encode($jpeg), 'mediaType' => 'image/jpeg'];
-    }
 }

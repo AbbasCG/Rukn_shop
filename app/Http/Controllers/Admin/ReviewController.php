@@ -33,10 +33,14 @@ class ReviewController extends Controller
     {
         $validated = $request->validate(['status' => ['required', 'in:approved,rejected']]);
 
+        $wasApproved = $review->status === 'approved';
         $review->update([
             'status' => $validated['status'],
             'approved_at' => $validated['status'] === 'approved' ? ($review->approved_at ?? now()) : null,
         ]);
+        if ($review->product && $wasApproved !== ($review->status === 'approved')) {
+            \App\Jobs\AiBackgroundTask::start('review_summary', $review->product);
+        }
 
         return back()->with('success', __('reviews.admin.' . $validated['status']));
     }
@@ -44,6 +48,9 @@ class ReviewController extends Controller
     public function destroy(string $locale, Review $review): RedirectResponse
     {
         $review->delete();
+        if ($review->status === 'approved' && $review->product) {
+            \App\Jobs\AiBackgroundTask::start('review_summary', $review->product);
+        }
 
         return back()->with('success', __('reviews.admin.deleted'));
     }

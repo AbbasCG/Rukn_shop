@@ -57,6 +57,7 @@ return [
         'slug_taken' => 'اسم الرابط ":slug" مستخدم مسبقاً',
         'unknown_variant' => 'لا يوجد مقاس/لون رقمه variant_id ":id"',
     ],
+    'ai_mapped' => 'لهذا الملف ترتيب مختلف، فطابق الذكاء الاصطناعي أعمدته: :columns. راجع المعاينة جيدًا قبل التطبيق.',
     'warnings' => [
         'hidden_without_photo' => '":name" بدون image_url، فيُنشأ مخفياً.',
     ],

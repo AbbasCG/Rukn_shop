@@ -156,6 +156,7 @@ class AdminProductController extends Controller
             $validated['specifications'] = null;
         }
         $validated['translations'] = $this->normalizeTranslations($request->input('translations', []));
+        $validated['seo'] = $this->normalizeSeo($request->input('seo', []));
 
         $variantInput = \Illuminate\Support\Arr::only($validated, ['size_system', 'sizes', 'colors', 'variants']);
         unset($validated['size_system'], $validated['sizes'], $validated['colors'], $validated['variants']);
@@ -239,6 +240,7 @@ class AdminProductController extends Controller
             $validated['specifications'] = null;
         }
         $validated['translations'] = $this->normalizeTranslations($request->input('translations', []));
+        $validated['seo'] = $this->normalizeSeo($request->input('seo', []));
 
         $variantInput = \Illuminate\Support\Arr::only($validated, ['size_system', 'sizes', 'colors', 'variants']);
         unset($validated['size_system'], $validated['sizes'], $validated['colors'], $validated['variants']);
@@ -423,7 +425,29 @@ class AdminProductController extends Controller
             'translations.*.specifications' => 'nullable|array',
             'translations.*.specifications.*.key' => 'nullable|string|max:100',
             'translations.*.specifications.*.value' => 'nullable|string|max:1000',
+            'seo' => 'nullable|array',
+            'seo.*.title' => 'nullable|string|max:70',
+            'seo.*.description' => 'nullable|string|max:170',
+            'seo.*.feed_title' => 'nullable|string|max:150',
         ];
+    }
+
+    /** Search-engine texts per language; null when none is filled in. */
+    private function normalizeSeo(array $input): ?array
+    {
+        $seo = [];
+        foreach (['nl', 'en', 'ar'] as $locale) {
+            $texts = array_filter([
+                'title' => trim((string) ($input[$locale]['title'] ?? '')),
+                'description' => trim((string) ($input[$locale]['description'] ?? '')),
+                'feed_title' => trim((string) ($input[$locale]['feed_title'] ?? '')),
+            ], fn ($value) => $value !== '');
+            if ($texts !== []) {
+                $seo[$locale] = $texts;
+            }
+        }
+
+        return $seo ?: null;
     }
 
     /** Keep only known languages and filled-in texts; null when nothing is translated. */

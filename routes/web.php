@@ -131,6 +131,8 @@ Route::prefix('{locale}')
             ->middleware('throttle:30,1')->name('feeds.products');
         Route::get('/search/suggest', [ProductController::class, 'suggest'])->middleware('throttle:60,1')->name('search.suggest');
         Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
+        // Shopping assistant (AI chat), when switched on in admin → AI.
+        Route::post('/assistant', [\App\Http\Controllers\AssistantController::class, 'reply'])->middleware('throttle:12,1')->name('assistant.reply');
         // Newsletter: sign-up (footer), confirmation, unsubscribe.
         Route::post('/newsletter', [\App\Http\Controllers\NewsletterController::class, 'subscribe'])->middleware('throttle:5,1')->name('newsletter.subscribe');
         Route::get('/newsletter/confirm/{token}', [\App\Http\Controllers\NewsletterController::class, 'confirm'])
@@ -172,6 +174,12 @@ Route::prefix('{locale}')
                 Route::post('/products/ai-write', [\App\Http\Controllers\Admin\ProductWriterController::class, 'store'])
                     ->middleware('throttle:10,1')->name('products.ai-write');
 
+                // AI on a saved product: SEO texts + photo descriptions (saved), social posts (shown only).
+                Route::post('/products/{product}/ai-seo', [\App\Http\Controllers\Admin\AiProductController::class, 'seo'])
+                    ->middleware('throttle:10,1')->name('products.ai-seo');
+                Route::post('/products/{product}/ai-social', [\App\Http\Controllers\Admin\AiProductController::class, 'social'])
+                    ->middleware('throttle:10,1')->name('products.ai-social');
+
                 Route::resource('products', AdminProductController::class);
                 Route::resource('categories', AdminCategoryController::class);
 
@@ -201,6 +209,12 @@ Route::prefix('{locale}')
             // AI: draft a reply to one message (the team edits and sends it themselves).
             Route::post('/messages/{message}/ai-reply', [\App\Http\Controllers\Admin\ContactReplyController::class, 'store'])
                 ->middleware(['adminSection:messages', 'throttle:10,1'])->name('messages.ai-reply');
+            // AI: reply drafts for WhatsApp messages pasted in by the team.
+            Route::get('/ai/whatsapp', [\App\Http\Controllers\Admin\AiToolsController::class, 'whatsappPage'])->middleware('adminSection:messages')->name('ai.whatsapp');
+            Route::post('/ai/whatsapp', [\App\Http\Controllers\Admin\AiToolsController::class, 'whatsapp'])->middleware(['adminSection:messages', 'throttle:10,1'])->name('ai.whatsapp.draft');
+            // AI: questions about the shop's numbers (totals only, no customer data).
+            Route::get('/ai/ask', [\App\Http\Controllers\Admin\AiToolsController::class, 'askPage'])->middleware('adminSection:reports')->name('ai.ask');
+            Route::post('/ai/ask', [\App\Http\Controllers\Admin\AiToolsController::class, 'ask'])->middleware(['adminSection:reports', 'throttle:10,1'])->name('ai.ask.answer');
 
             // Discount codes
             Route::resource('coupons', \App\Http\Controllers\Admin\CouponController::class)->except(['show', 'create'])->middleware('adminSection:coupons');
@@ -213,6 +227,10 @@ Route::prefix('{locale}')
                 Route::get('/newsletters/subscribers.csv', [\App\Http\Controllers\Admin\NewsletterController::class, 'export'])->name('newsletters.export');
                 Route::post('/newsletters/{newsletter}/test', [\App\Http\Controllers\Admin\NewsletterController::class, 'test'])->whereNumber('newsletter')->middleware('throttle:10,1')->name('newsletters.test');
                 Route::post('/newsletters/{newsletter}/send', [\App\Http\Controllers\Admin\NewsletterController::class, 'send'])->whereNumber('newsletter')->name('newsletters.send');
+                // Blog (marketing): articles in three languages, with an AI writer.
+                Route::post('/posts/ai-write', [\App\Http\Controllers\Admin\PostController::class, 'write'])->middleware('throttle:5,1')->name('posts.ai-write');
+                Route::resource('posts', \App\Http\Controllers\Admin\PostController::class)->except(['show']);
+                Route::post('/newsletters/ai-write',[\App\Http\Controllers\Admin\AiToolsController::class, 'newsletter'])->middleware('throttle:10,1')->name('newsletters.ai-write');
                 Route::resource('newsletters', \App\Http\Controllers\Admin\NewsletterController::class)->except(['show']);
             });
 
@@ -230,6 +248,12 @@ Route::prefix('{locale}')
 
                 // Who changed what.
                 Route::get('/activity', [\App\Http\Controllers\Admin\ActivityController::class, 'index'])->name('activity.index');
+
+                // AI: switches per feature, today's usage and the tools.
+                Route::get('/ai', [\App\Http\Controllers\Admin\AiController::class, 'index'])->name('ai.index');
+                Route::put('/ai', [\App\Http\Controllers\Admin\AiController::class, 'update'])->name('ai.update');
+                Route::get('/ai/seasons', [\App\Http\Controllers\Admin\AiToolsController::class, 'seasonsPage'])->name('ai.seasons');
+                Route::post('/ai/seasons', [\App\Http\Controllers\Admin\AiToolsController::class, 'seasons'])->middleware('throttle:5,1')->name('ai.seasons.plan');
 
                 // How the Monday summary email looks, with last week's numbers (?ai=1 adds the AI summary).
                 Route::get('/weekly-digest/preview', function (\Illuminate\Http\Request $request) {
@@ -261,6 +285,10 @@ Route::prefix('{locale}')
         Route::get('/faq', function () {
             return view('faq');
         })->name('faq');
+
+        // Blog
+        Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->name('blog.index');
+        Route::get('/blog/{post:slug}', [\App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
 
         // Storefront information pages
         Route::view('/shipping-returns', 'pages.shipping-returns')->name('shipping-returns');

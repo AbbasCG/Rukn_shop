@@ -38,7 +38,9 @@
     $averageRating = $reviewCount ? round((float) $reviews->avg('rating'), 1) : 0.0;
 
     $seoImage = url($product->primaryImageUrl());
-    $seoDescription = $product->short_description ?: $product->long_description;
+    // AI-written SEO texts when there are some, else the product texts.
+    $seoDescription = $product->seoText('description') ?? ($product->short_description ?: $product->long_description);
+    $seoTitle = $product->seoText('title') ?? $product->name;
     $productUrl = r('products.show', $product);
 
     // schema.org Product + BreadcrumbList, so search results can show price and availability.
@@ -112,6 +114,8 @@
     $photos = $product->imageUrls();
     $useScene = empty($photos) && str_contains((string) $product->category?->slug, 'mabkhar');
     $galleryImages = $photos ?: [$product->primaryImageUrl()];
+    // Photo descriptions (alt text) by URL, written by AI.
+    $photoAlts = $product->images->mapWithKeys(fn ($image) => [$product->imageUrlFromPath($image->path) => $image->altText()])->filter()->all();
     $fallbackImage = asset(\App\Models\Product::FALLBACK_IMAGE);
 
     // Countdown only for a reduction that ends within two weeks.
@@ -137,7 +141,7 @@
     ];
     $pill = 'inline-flex h-11 min-w-12 items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium transition duration-300';
 @endphp
-<x-app-layout :title="$product->name" :description="$seoDescription" :image="$seoImage" type="product" :noindex="! $product->is_active">
+<x-app-layout :title="$seoTitle" :description="$seoDescription" :image="$seoImage" type="product" :noindex="! $product->is_active">
     @unless($product->is_active)
         {{-- Only admins reach this page for a hidden product. --}}
         <div class="bg-oud-300/60 px-4 py-3 text-center text-sm text-primary-800">{{ __('product.hidden_notice') }}</div>
@@ -211,7 +215,7 @@
                                     <img
                                         @if($i === 0) id="mainProductImage" @endif
                                         src="{{ $src }}"
-                                        alt="{{ $i === 0 ? $product->name : __('product.page.image_alt', ['name' => $product->name, 'number' => $i + 1]) }}"
+                                        alt="{{ $photoAlts[$src] ?? ($i === 0 ? $product->name : __('product.page.image_alt', ['name' => $product->name, 'number' => $i + 1])) }}"
                                         @if($i > 0) loading="lazy" @else fetchpriority="high" @endif
                                         decoding="async"
                                         class="absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out-expo {{ $i === 0 ? 'opacity-100' : 'pointer-events-none opacity-0' }}"
@@ -616,6 +620,13 @@
                             <p class="mt-1 text-sm text-primary-800/60">{{ __('reviews.product.based_on', ['count' => trans_choice('reviews.count', $reviewCount, ['count' => $reviewCount])]) }}</p>
                         </div>
                     </div>
+                    @if (\App\Support\Ai\Ai::on('review_summaries') && ($reviewSummary = \App\Support\Ai\Ai::text($product->review_summary)))
+                        <div class="mt-6 rounded-3xl bg-white/70 p-5 ring-1 ring-primary-800/5">
+                            <p class="text-sm font-semibold text-primary-800">{{ __('ai_tools.reviews.summary_title') }}</p>
+                            <p class="mt-2 text-sm leading-relaxed text-primary-800/75">{{ $reviewSummary }}</p>
+                            <p class="mt-3 text-[11px] text-primary-800/45">{{ __('ai_tools.reviews.summary_note') }}</p>
+                        </div>
+                    @endif
                 </div>
 
                 <ul class="grid gap-4 md:grid-cols-2 lg:col-span-8" data-reveal-stagger="80">

@@ -13,6 +13,8 @@ class ContactMessage extends Model
         'subject',
         'message',
         'locale',
+        'ai_category',
+        'ai_priority',
         'read_at',
     ];
 

@@ -21,10 +21,16 @@ class ProductController extends Controller
         $search = trim((string) request('q', ''));
         $searchIds = null;
         $correctedQuery = null;
+        $aiSearch = false;
         if ($search !== '') {
             $result = \App\Support\ProductSearch::search($search);
             $searchIds = array_slice($result['ids'], 0, 500);
             $correctedQuery = $result['corrected'];
+            // Nothing found: let the AI understand what was meant (when switched on).
+            if (! $searchIds && ($aiIds = app(\App\Support\Ai\SmartSearch::class)->match($search, app()->getLocale()))) {
+                $searchIds = $aiIds;
+                $aiSearch = true;
+            }
             $query->whereIn('id', $searchIds ?: [0]);
         }
 
@@ -99,7 +105,7 @@ class ProductController extends Controller
         $sizeOptions = \App\Support\ProductFilters::sizeOptions();
         $colorOptions = \App\Support\ProductFilters::colorOptions();
 
-        return view('products.index', compact('products', 'categories', 'sizeOptions', 'colorOptions', 'selectedSizes', 'selectedColors', 'correctedQuery'));
+        return view('products.index', compact('products', 'categories', 'sizeOptions', 'colorOptions', 'selectedSizes', 'selectedColors', 'correctedQuery', 'aiSearch'));
     }
 
     /**

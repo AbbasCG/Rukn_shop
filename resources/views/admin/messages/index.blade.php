@@ -23,6 +23,14 @@
                     <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-400 px-1.5 text-xs font-bold text-white">{{ $unreadCount }}</span>
                 @endif
             </a>
+            @if ($urgentCount > 0 || $filter === "urgent")
+                <a href="{{ r("admin.messages.index", ["filter" => "urgent"]) }}" @if ($filter === "urgent") aria-current="page" @endif class="inline-flex items-center gap-1.5">
+                    {{ __("ai_tools.messages.urgent") }}
+                    @if ($urgentCount > 0)
+                        <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold text-white">{{ $urgentCount }}</span>
+                    @endif
+                </a>
+            @endif
         </nav>
     </div>
 
@@ -50,6 +58,12 @@
                                 </span>
                                 <span class="block truncate text-sm {{ $message->read_at ? 'text-primary-800/60' : 'font-medium text-primary-800' }}" dir="auto">{{ $message->subject ?: __('admin.contact_messages.no_subject') }}</span>
                                 <span class="block truncate text-xs text-primary-800/40" dir="auto">{{ \Illuminate\Support\Str::limit($message->message, 90) }}</span>
+                                @if ($message->ai_category)
+                                    <span class="mt-1.5 flex flex-wrap gap-1">
+                                        @if ($message->ai_priority === "urgent")<span class="pill pill-danger">{{ __("ai_tools.messages.priorities.urgent") }}</span>@endif
+                                        <span class="pill pill-neutral">{{ __("ai_tools.messages.categories." . $message->ai_category) }}</span>
+                                    </span>
+                                @endif
                             </span>
                         </button>
                     </li>

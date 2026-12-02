@@ -53,6 +53,8 @@ return [
         'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
         // Most AI requests the whole admin panel may make per day (cost guard).
         'daily_limit' => (int) env('AI_DAILY_LIMIT', 60),
+        // The shop's chat assistant has its own budget (customers use it, not staff).
+        'chat_daily_limit' => (int) env('AI_CHAT_DAILY_LIMIT', 200),
     ],
 
 ];

@@ -25,7 +25,7 @@
         $online ? ['title' => 'Mollie', 'text' => $p('share_mollie')] : null,
         $r2 ? ['title' => 'Cloudflare', 'text' => $p('share_cloudflare')] : null,
         ['title' => $p('share_carrier_title'), 'text' => $p('share_carrier')],
-        \App\Support\Ai\ProductWriter::enabled() ?['title' => 'Anthropic', 'text' => $p('share_ai')] : null,
+        \App\Support\Ai\Ai::enabled() ? ['title' => 'Anthropic', 'text' => $p('share_ai') . ((\App\Support\Ai\Ai::on('assistant') || \App\Support\Ai\Ai::on('smart_search')) ? ' ' . $p('share_ai_shop') : '')] : null,
         ['title' => $p('share_links_title'), 'text' => $p('share_links')],
     ]));
 

@@ -150,6 +150,8 @@ return [
         'no_sales' => 'No sales this week.',
         'stock_title' => 'Stock needs your attention',
         'open_stock' => 'Open the low-stock products',
+        'forecast_title' => 'At this pace, almost gone',
+        'forecast_line' => ':product: about :days days left (:count in stock)',
         'todo_title' => 'Waiting for you',
         'todo_reviews' => '{1} 1 review waiting for approval|[2,*] :count reviews waiting for approval',
         'todo_messages' => '{1} 1 unread message|[2,*] :count unread messages',

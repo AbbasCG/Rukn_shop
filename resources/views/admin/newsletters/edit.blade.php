@@ -27,6 +27,39 @@
             return (this.body[this.tab] || '').trim().split(/(?:\r\n|\r|\n){2,}/).filter((p) => p.trim() !== '');
         },
         matches(name) { return name.toLowerCase().includes(this.filter.trim().toLowerCase()); },
+        aiOpen: false,
+        aiBrief: '',
+        aiBusy: false,
+        aiNote: '',
+        aiFailed: false,
+        async aiWrite() {
+            if (this.aiBrief.trim().length < 3) return;
+            this.aiBusy = true;
+            this.aiNote = '';
+            try {
+                const response = await fetch(@js(r('admin.newsletters.ai-write')), {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': @js(csrf_token()), 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({ brief: this.aiBrief, products: this.chosen.map(Number) }),
+                });
+                const data = await response.json().catch(() => ({}));
+                this.aiFailed = ! response.ok;
+                if (response.ok) {
+                    Object.keys(this.subject).forEach((code) => {
+                        if (data[code]) { this.subject[code] = data[code].subject; this.body[code] = data[code].body; }
+                    });
+                    this.aiNote = @js(__('ai_tools.newsletter.done'));
+                    this.aiOpen = false;
+                } else {
+                    this.aiNote = data.message || Object.values(data.errors || {})[0]?.[0] || @js(__('ai.writer.errors.failed'));
+                }
+            } catch (e) {
+                this.aiFailed = true;
+                this.aiNote = @js(__('ai.writer.errors.failed'));
+            } finally {
+                this.aiBusy = false;
+            }
+        },
      }">
 
     <div class="admin-header">
@@ -76,6 +109,26 @@
                             @endforeach
                         </div>
                     </div>
+
+                    @if ($editable && \App\Support\Ai\Ai::enabled())
+                        <div class="border-b border-primary-800/[0.06] px-5 py-3 sm:px-6">
+                            <button type="button" @click="aiOpen = ! aiOpen" :aria-expanded="aiOpen"
+                                    class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-br from-accent-400 to-oud-500 px-3 py-1.5 text-sm font-semibold text-white">
+                                @include('admin.partials.icon', ['name' => 'sparkles', 'class' => 'h-4 w-4'])
+                                {{ __('ai_tools.newsletter.button') }}
+                            </button>
+                            <div x-show="aiOpen" x-cloak class="mt-3 space-y-2">
+                                <label for="ai-brief" class="admin-label">{{ __('ai_tools.newsletter.brief') }}</label>
+                                <textarea id="ai-brief" x-model="aiBrief" rows="3" maxlength="2000" class="admin-input text-sm"
+                                          placeholder="{{ __('ai_tools.newsletter.brief_placeholder') }}"></textarea>
+                                <p class="admin-help">{{ __('ai_tools.newsletter.help') }}</p>
+                                <button type="button" @click="aiWrite()" :disabled="aiBusy || aiBrief.trim().length < 3" class="btn-primary btn-sm disabled:opacity-60">
+                                    <span x-text="aiBusy ? @js(__('ai.writer.writing')) : @js(__('ai_tools.newsletter.write'))">{{ __('ai_tools.newsletter.write') }}</span>
+                                </button>
+                            </div>
+                            <p x-show="aiNote" x-text="aiNote" x-cloak class="mt-2 rounded-xl px-3 py-2 text-xs" :class="aiFailed ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-800'"></p>
+                        </div>
+                    @endif
 
                     @foreach ($languages as $code => $language)
                         <div class="admin-card-body space-y-5" x-show="tab === @js($code)" role="tabpanel" @if($firstTab !== $code) style="display: none" @endif>

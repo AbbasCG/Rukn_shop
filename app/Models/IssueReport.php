@@ -16,13 +16,15 @@ class IssueReport extends Model
     public const DISK = 'local';
 
     protected $fillable = [
-        'user_id', 'email', 'description', 'screenshot_path', 'page_url',
+        'user_id', 'email', 'description', 'ai_summary', 'ai_cause', 'ai_priority', 'screenshot_path', 'page_url',
         'viewport', 'user_agent', 'locale', 'read_at', 'resolved_at',
     ];
 
     protected $casts = [
         'read_at' => 'datetime',
         'resolved_at' => 'datetime',
+        'ai_summary' => 'array',
+        'ai_cause' => 'array',
     ];
 
     protected static function booted(): void

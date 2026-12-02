@@ -57,6 +57,7 @@ return [
         'slug_taken' => 'de linknaam ":slug" is al in gebruik',
         'unknown_variant' => 'er is geen maat/kleur met variant_id ":id"',
     ],
+    'ai_mapped' => 'Dit bestand heeft een andere opbouw, dus AI heeft de kolommen gekoppeld: :columns. Controleer het voorbeeld goed voordat je het toepast.',
     'warnings' => [
         'hidden_without_photo' => '":name" heeft geen image_url en wordt verborgen aangemaakt.',
     ],

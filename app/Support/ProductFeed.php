@@ -90,7 +90,8 @@ class ProductFeed
         if ($variant) {
             $g('item_group_id', 'rukn-' . $product->id);
         }
-        $g('title', Str::limit($product->name . ($label ? ' - ' . $label : ''), 150, ''));
+        // AI-written shopping title when there is one.
+        $g('title', Str::limit(($product->seoText('feed_title', $locale) ?? $product->name) . ($label ? ' - ' . $label : ''), 150, ''));
         $g('description', Str::limit($description !== '' ? $description : $product->name, 5000, ''));
         $g('link', route('products.show', ['locale' => $locale, 'product' => $product]));
         $g('image_link', $images[0]);

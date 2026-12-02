@@ -26,6 +26,8 @@ class Product extends Model
         'long_description',
         'specifications',
         'translations',
+        'seo',
+        'review_summary',
         'price',
         'sale_type',
         'sale_value',
@@ -43,6 +45,8 @@ class Product extends Model
     protected $casts = [
         // 'specifications' is read and written by its accessor below (translated).
         'translations' => 'array',
+        'seo' => 'array',
+        'review_summary' => 'array',
         'sizes' => 'array',
         'colors' => 'array',
         'sale_value' => 'decimal:2',
@@ -104,6 +108,14 @@ class Product extends Model
         $value = ($this->translations ?? [])[$locale][$field] ?? null;
 
         return filled($value) ? $value : null;
+    }
+
+    /** SEO text (title, description, feed_title) for one language, or null when none was written. */
+    public function seoText(string $field, ?string $locale = null): ?string
+    {
+        $value = ($this->seo ?? [])[$locale ?? app()->getLocale()][$field] ?? null;
+
+        return filled($value) ? (string) $value : null;
     }
 
     private function translated(string $field, mixed $base): mixed

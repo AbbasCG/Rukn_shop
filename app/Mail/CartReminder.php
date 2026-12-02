@@ -54,12 +54,16 @@ class CartReminder extends Mailable implements ShouldQueue
 
     public function content(): Content
     {
+        $lines = SendCartReminders::lines($this->user);
+
         return new Content(
             view: 'emails.cart.reminder',
             text: 'emails.cart.reminder-text',
             with: [
                 'user' => $this->user,
-                'lines' => SendCartReminders::lines($this->user),
+                'lines' => $lines,
+                // A personal sentence about the products, when switched on in admin → AI.
+                'personal' => rescue(fn () => app(\App\Support\Ai\CartLineWriter::class)->line($lines, $this->locale), null, false),
                 'cartUrl' => route('cart.index', ['locale' => $this->locale]),
                 'unsubscribeUrl' => self::unsubscribeUrl($this->user, $this->locale),
                 'second' => $this->number > 1,

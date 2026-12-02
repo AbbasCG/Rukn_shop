@@ -420,8 +420,14 @@
                         </p>
                     @endif
                 @endif
+
+                @include('admin.products.partials.seo-texts', ['product' => $product])
             </div>
         </section>
+
+        @if ($product && \App\Support\Ai\Ai::enabled())
+            @include('admin.products.partials.ai-social', ['product' => $product])
+        @endif
     </aside>
 </div>
 
