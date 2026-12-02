@@ -57,6 +57,7 @@
                     <li><a href="{{ r('products.index') }}" class="{{ $linkClass }}">{{ __('footer.links.all_products') }}</a></li>
                     <li><a href="{{ r('products.index', ['sort' => 'newest']) }}" class="{{ $linkClass }}">{{ __('footer.links.new_arrivals') }}</a></li>
                     <li><a href="{{ r('products.index', ['sort' => 'popular']) }}" class="{{ $linkClass }}">{{ __('footer.links.bestsellers') }}</a></li>
+                    <li><a href="{{ r('mabkharas') }}" class="{{ $linkClass }}">{{ __('ui.nav.mabkharas') }}</a></li>
                     <li><a href="{{ r('collections') }}" class="{{ $linkClass }}">{{ __('ui.nav.collections') }}</a></li>
                 </ul>
             </div>
