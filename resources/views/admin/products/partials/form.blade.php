@@ -4,18 +4,55 @@
 --}}
 @php
     $product = $product ?? null;
-    $initialSpecifications = old('specifications', $product?->specifications ?? [['key' => '', 'value' => '']]);
-    if (empty($initialSpecifications)) {
-        $initialSpecifications = [['key' => '', 'value' => '']];
-    }
     $shopBase = rtrim(route('products.show', ['locale' => app()->getLocale(), 'product' => '__SLUG__']), '/');
     $shopBase = \Illuminate\Support\Str::beforeLast($shopBase, '__SLUG__');
     $errorClass = 'mt-1.5 text-sm text-red-600';
+
+    // Product texts per language: Dutch is the base (normal fields), the others
+    // go in translations[xx][...]. Empty spec lists get one blank row to type in.
+    $textLocales = [\App\Models\Product::BASE_LOCALE, ...\App\Models\Product::TRANSLATED_LOCALES];
+    $fieldName = fn (string $locale, string $field) => $locale === \App\Models\Product::BASE_LOCALE ? $field : "translations[$locale][$field]";
+    $oldKey = fn (string $locale, string $field) => $locale === \App\Models\Product::BASE_LOCALE ? $field : "translations.$locale.$field";
+    $initialTexts = [];
+    $initialSpecs = [];
+    foreach ($textLocales as $textLocale) {
+        foreach (['name', 'short_description', 'long_description'] as $textField) {
+            $initialTexts[$textLocale][$textField] = (string) old($oldKey($textLocale, $textField), $product?->textIn($textField, $textLocale) ?? '');
+        }
+        $specs = old($oldKey($textLocale, 'specifications'), $product?->textIn('specifications', $textLocale) ?? []);
+        $initialSpecs[$textLocale] = array_values(array_filter((array) $specs, 'is_array')) ?: [['key' => '', 'value' => '']];
+    }
 @endphp
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_22rem]">
     {{-- ===== Main column ===== --}}
-    <div class="min-w-0 space-y-6">
+    <div class="min-w-0 space-y-6" data-product-texts
+         x-data="productTexts(@js(['texts' => $initialTexts, 'specs' => $initialSpecs]))"
+         @ai-product-texts.window="apply($event.detail)">
+
+        {{-- Language tabs for the texts below --}}
+        <section class="admin-card sticky top-20 z-20" aria-labelledby="card-languages">
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                <div class="min-w-0">
+                    <h2 id="card-languages" class="text-sm font-semibold text-primary-800">{{ __('admin_catalog.form.languages_title') }}</h2>
+                    <p class="admin-help mt-0.5 max-w-xl">{{ __('admin_catalog.form.languages_help') }}</p>
+                </div>
+                <div class="segmented" role="tablist">
+                    @foreach ($textLocales as $textLocale)
+                        <button type="button" role="tab" @click="lang = @js($textLocale)" :aria-selected="(lang === @js($textLocale)).toString()"
+                                class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition"
+                                :class="lang === @js($textLocale) ? 'bg-white font-semibold text-primary-800 shadow-sm' : 'text-primary-800/65 hover:text-primary-800'">
+                            <span class="h-2 w-2 rounded-full" :class="filled(@js($textLocale)) ? 'bg-emerald-500' : 'bg-amber-400'"
+                                  :title="filled(@js($textLocale)) ? @js(__('admin_catalog.form.language_done')) : @js(__('admin_catalog.form.language_missing'))"></span>
+                            {{ __('admin_catalog.form.language_names.' . $textLocale) }}
+                            @if ($textLocale === \App\Models\Product::BASE_LOCALE)
+                                <span class="text-[11px] font-normal text-primary-800/50">({{ __('admin_catalog.form.base_language') }})</span>
+                            @endif
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+        </section>
 
         {{-- Basic info --}}
         <section class="admin-card" aria-labelledby="card-basic">
@@ -28,21 +65,32 @@
                     @include('admin.products.partials.ai-writer', ['product' => $product])
                 @endif
             </div>
-            <div class="admin-card-body space-y-5">
-                <div>
-                    <label for="name" class="admin-label">{{ __('admin.products.form.name') }}</label>
-                    <input id="name" name="name" type="text" value="{{ old('name', $product?->name) }}" required
-                           placeholder="{{ __('admin.products.form.placeholders.name') }}" class="admin-input text-base">
-                    @error('name')<p class="{{ $errorClass }}">{{ $message }}</p>@enderror
+            @foreach ($textLocales as $textLocale)
+                @php($isBase = $textLocale === \App\Models\Product::BASE_LOCALE)
+                <div class="admin-card-body space-y-5" x-show="lang === @js($textLocale)" @unless($isBase) x-cloak @endunless
+                     dir="{{ $textLocale === 'ar' ? 'rtl' : 'ltr' }}" lang="{{ $textLocale }}">
+                    <div>
+                        <label for="{{ $isBase ? 'name' : "name_$textLocale" }}" class="admin-label">
+                            {{ __('admin.products.form.name') }} · {{ __('admin_catalog.form.language_names.' . $textLocale) }}
+                        </label>
+                        <input id="{{ $isBase ? 'name' : "name_$textLocale" }}" name="{{ $fieldName($textLocale, 'name') }}" type="text"
+                               x-model="texts.{{ $textLocale }}.name" maxlength="255"
+                               placeholder="{{ __('admin.products.form.placeholders.name') }}" class="admin-input text-base">
+                        @error($oldKey($textLocale, 'name'))<p class="{{ $errorClass }}">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="{{ $isBase ? 'short_description' : "short_description_$textLocale" }}" class="admin-label">{{ __('admin.products.form.short_description') }}</label>
+                        <textarea id="{{ $isBase ? 'short_description' : "short_description_$textLocale" }}" name="{{ $fieldName($textLocale, 'short_description') }}" rows="2"
+                                  x-model="texts.{{ $textLocale }}.short_description"
+                                  placeholder="{{ __('admin.products.form.placeholders.short_description') }}"
+                                  class="admin-input"></textarea>
+                        @error($oldKey($textLocale, 'short_description'))<p class="{{ $errorClass }}">{{ $message }}</p>@enderror
+                    </div>
+                    @unless ($isBase)
+                        <p class="admin-help">{{ __('admin_catalog.form.translation_fallback') }}</p>
+                    @endunless
                 </div>
-                <div>
-                    <label for="short_description" class="admin-label">{{ __('admin.products.form.short_description') }}</label>
-                    <textarea id="short_description" name="short_description" rows="2"
-                              placeholder="{{ __('admin.products.form.placeholders.short_description') }}"
-                              class="admin-input">{{ old('short_description', $product?->short_description) }}</textarea>
-                    @error('short_description')<p class="{{ $errorClass }}">{{ $message }}</p>@enderror
-                </div>
-            </div>
+            @endforeach
         </section>
 
         {{-- Description --}}
@@ -53,13 +101,18 @@
                     <p class="admin-help mt-0.5">{{ __('admin_catalog.form.description_help') }}</p>
                 </div>
             </div>
-            <div class="admin-card-body">
-                <label for="long_description" class="sr-only">{{ __('admin.products.form.long_description') }}</label>
-                <textarea id="long_description" name="long_description" rows="7"
-                          placeholder="{{ __('admin.products.form.placeholders.long_description') }}"
-                          class="admin-input leading-relaxed">{{ old('long_description', $product?->long_description) }}</textarea>
-                @error('long_description')<p class="{{ $errorClass }}">{{ $message }}</p>@enderror
-            </div>
+            @foreach ($textLocales as $textLocale)
+                @php($isBase = $textLocale === \App\Models\Product::BASE_LOCALE)
+                <div class="admin-card-body" x-show="lang === @js($textLocale)" @unless($isBase) x-cloak @endunless
+                     dir="{{ $textLocale === 'ar' ? 'rtl' : 'ltr' }}" lang="{{ $textLocale }}">
+                    <label for="{{ $isBase ? 'long_description' : "long_description_$textLocale" }}" class="sr-only">{{ __('admin.products.form.long_description') }}</label>
+                    <textarea id="{{ $isBase ? 'long_description' : "long_description_$textLocale" }}" name="{{ $fieldName($textLocale, 'long_description') }}" rows="7"
+                              x-model="texts.{{ $textLocale }}.long_description"
+                              placeholder="{{ __('admin.products.form.placeholders.long_description') }}"
+                              class="admin-input leading-relaxed"></textarea>
+                    @error($oldKey($textLocale, 'long_description'))<p class="{{ $errorClass }}">{{ $message }}</p>@enderror
+                </div>
+            @endforeach
         </section>
 
         {{-- Images --}}
@@ -195,43 +248,47 @@
         @include('admin.products.partials.variants', ['product' => $product])
 
         {{-- Specifications --}}
-        <section class="admin-card" aria-labelledby="card-specs"
-                 x-data="{ specs: @js($initialSpecifications), addSpec() { this.specs.push({ key: '', value: '' }); }, removeSpec(index) { this.specs.splice(index, 1); if (this.specs.length === 0) { this.specs.push({ key: '', value: '' }); } } }"
-                 @ai-specifications.window="specs = $event.detail.length ? $event.detail : [{ key: '', value: '' }]">
+        <section class="admin-card" aria-labelledby="card-specs">
             <div class="admin-card-header">
                 <div>
-                    <h2 id="card-specs" class="admin-card-title">{{ __('admin.products.form.specifications') }}</h2>
+                    <h2 id="card-specs" class="admin-card-title">
+                        {{ __('admin.products.form.specifications') }}
+                        <span class="ms-1 text-sm font-normal text-primary-800/50" x-text="'· ' + languageName(lang)"></span>
+                    </h2>
                     <p class="admin-help mt-0.5">{{ __('admin.products.form.specifications_help') }}</p>
                 </div>
-                <button type="button" @click="addSpec" class="btn-ghost btn-sm h-9 border border-primary-800/10 px-4">
+                <button type="button" @click="addSpec()" class="btn-ghost btn-sm h-9 border border-primary-800/10 px-4">
                     @include('admin.partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4'])
                     {{ __('admin.products.form.spec_add') }}
                 </button>
             </div>
-            <div class="admin-card-body space-y-3">
-                <div class="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_2.25rem] gap-3 md:grid">
-                    <span class="admin-label mb-0">{{ __('admin.products.form.spec_key') }}</span>
-                    <span class="admin-label mb-0">{{ __('admin.products.form.spec_value') }}</span>
-                </div>
-                <template x-for="(spec, index) in specs" :key="index">
-                    <div class="grid grid-cols-[minmax(0,1fr)_2.25rem] items-start gap-3 rounded-xl border border-primary-800/[0.06] p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_2.25rem] md:border-0 md:p-0">
-                        <div>
-                            <label class="admin-label md:sr-only" :for="`spec-key-${index}`">{{ __('admin.products.form.spec_key') }}</label>
-                            <input type="text" :id="`spec-key-${index}`" :name="`specifications[${index}][key]`" x-model="spec.key"
-                                   placeholder="{{ __('admin.products.form.placeholders.spec_key') }}" class="admin-input">
-                        </div>
-                        <div class="order-3 col-span-2 md:order-none md:col-span-1">
-                            <label class="admin-label md:sr-only" :for="`spec-value-${index}`">{{ __('admin.products.form.spec_value') }}</label>
-                            <input type="text" :id="`spec-value-${index}`" :name="`specifications[${index}][value]`" x-model="spec.value"
-                                   placeholder="{{ __('admin.products.form.placeholders.spec_value') }}" class="admin-input">
-                        </div>
-                        <button type="button" @click="removeSpec(index)" class="icon-btn-danger mt-7 md:mt-0.5"
-                                title="{{ __('admin.products.form.spec_remove') }}" aria-label="{{ __('admin.products.form.spec_remove') }}">
-                            @include('admin.partials.icon', ['name' => 'trash', 'class' => 'h-4 w-4'])
-                        </button>
+            @foreach ($textLocales as $textLocale)
+                <div class="admin-card-body space-y-3" x-show="lang === @js($textLocale)" @unless($textLocale === \App\Models\Product::BASE_LOCALE) x-cloak @endunless
+                     dir="{{ $textLocale === 'ar' ? 'rtl' : 'ltr' }}" lang="{{ $textLocale }}">
+                    <div class="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_2.25rem] gap-3 md:grid">
+                        <span class="admin-label mb-0">{{ __('admin.products.form.spec_key') }}</span>
+                        <span class="admin-label mb-0">{{ __('admin.products.form.spec_value') }}</span>
                     </div>
-                </template>
-            </div>
+                    <template x-for="(spec, index) in specs.{{ $textLocale }}" :key="index">
+                        <div class="grid grid-cols-[minmax(0,1fr)_2.25rem] items-start gap-3 rounded-xl border border-primary-800/[0.06] p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_2.25rem] md:border-0 md:p-0">
+                            <div>
+                                <label class="admin-label md:sr-only" :for="`spec-key-{{ $textLocale }}-${index}`">{{ __('admin.products.form.spec_key') }}</label>
+                                <input type="text" :id="`spec-key-{{ $textLocale }}-${index}`" :name="`{{ $fieldName($textLocale, 'specifications') }}[${index}][key]`" x-model="spec.key"
+                                       placeholder="{{ __('admin.products.form.placeholders.spec_key') }}" class="admin-input">
+                            </div>
+                            <div class="order-3 col-span-2 md:order-none md:col-span-1">
+                                <label class="admin-label md:sr-only" :for="`spec-value-{{ $textLocale }}-${index}`">{{ __('admin.products.form.spec_value') }}</label>
+                                <input type="text" :id="`spec-value-{{ $textLocale }}-${index}`" :name="`{{ $fieldName($textLocale, 'specifications') }}[${index}][value]`" x-model="spec.value"
+                                       placeholder="{{ __('admin.products.form.placeholders.spec_value') }}" class="admin-input">
+                            </div>
+                            <button type="button" @click="removeSpec(@js($textLocale), index)" class="icon-btn-danger mt-7 md:mt-0.5"
+                                    title="{{ __('admin.products.form.spec_remove') }}" aria-label="{{ __('admin.products.form.spec_remove') }}">
+                                @include('admin.partials.icon', ['name' => 'trash', 'class' => 'h-4 w-4'])
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            @endforeach
         </section>
     </div>
 
@@ -387,6 +444,65 @@
      data-mb="{{ __('admin.products.file_sizes.mb') }}"></div>
 
 <script>
+function productTexts(initial) {
+    const names = @js(__('admin_catalog.form.language_names'));
+    const blank = () => ({ key: '', value: '' });
+    // Open the tab of the first language with an error (after a failed save).
+    const errorKeys = @js(array_keys($errors->getMessages()));
+    const errorLang = ['en', 'ar'].find((l) => errorKeys.some((k) => k.startsWith(`translations.${l}.`)));
+
+    return {
+        lang: errorKeys.some((k) => ['name', 'short_description', 'long_description'].includes(k)) ? 'nl' : (errorLang || 'nl'),
+        texts: initial.texts,
+        specs: initial.specs,
+
+        languageName(locale) {
+            return names[locale] ?? locale;
+        },
+
+        // A language counts as done when it has a name and a short description.
+        filled(locale) {
+            const t = this.texts[locale] || {};
+            return Boolean((t.name || '').trim() && (t.short_description || '').trim());
+        },
+
+        addSpec() {
+            this.specs[this.lang].push(blank());
+        },
+
+        removeSpec(locale, index) {
+            this.specs[locale].splice(index, 1);
+            if (this.specs[locale].length === 0) this.specs[locale].push(blank());
+        },
+
+        // Texts from the AI writer: { nl: {name, short_description, long_description, specifications}, en: {...}, ar: {...} }
+        apply(result) {
+            Object.entries(result || {}).forEach(([locale, t]) => {
+                if (!this.texts[locale] || !t) return;
+                ['name', 'short_description', 'long_description'].forEach((field) => {
+                    if (typeof t[field] === 'string') this.texts[locale][field] = t[field];
+                });
+                if (Array.isArray(t.specifications)) {
+                    this.specs[locale] = t.specifications.length ? t.specifications.map((s) => ({ key: s.key, value: s.value })) : [blank()];
+                }
+            });
+            this.$nextTick(() => document.getElementById('card-languages')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+        },
+
+        // For the AI writer: what is written now, per language.
+        snapshot() {
+            const out = {};
+            Object.keys(this.texts).forEach((locale) => {
+                out[locale] = {
+                    ...this.texts[locale],
+                    specifications: this.specs[locale].filter((s) => (s.key || '').trim() && (s.value || '').trim()),
+                };
+            });
+            return out;
+        },
+    };
+}
+
 function imageUploader() {
     return {
         selectedFiles: [],

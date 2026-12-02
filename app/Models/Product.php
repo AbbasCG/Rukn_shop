@@ -25,6 +25,7 @@ class Product extends Model
         'short_description',
         'long_description',
         'specifications',
+        'translations',
         'price',
         'sale_type',
         'sale_value',
@@ -40,7 +41,8 @@ class Product extends Model
     ];
 
     protected $casts = [
-        'specifications' => 'array',
+        // 'specifications' is read and written by its accessor below (translated).
+        'translations' => 'array',
         'sizes' => 'array',
         'colors' => 'array',
         'sale_value' => 'decimal:2',
@@ -49,6 +51,80 @@ class Product extends Model
         'regular_price_raised_at' => 'datetime',
         'last_sale_ended_at' => 'datetime',
     ];
+
+    /**
+     * Product texts are written in Dutch (the columns) and translated to the
+     * other shop languages (the `translations` column). Reading name,
+     * short_description, long_description or specifications gives the text
+     * in the current language, falling back to Dutch.
+     */
+    public const BASE_LOCALE = 'nl';
+
+    public const TRANSLATED_LOCALES = ['en', 'ar'];
+
+    public const TEXT_FIELDS = ['name', 'short_description', 'long_description', 'specifications'];
+
+    protected function name(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::get(fn ($value) => $this->translated('name', $value));
+    }
+
+    protected function shortDescription(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::get(fn ($value) => $this->translated('short_description', $value));
+    }
+
+    protected function longDescription(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::get(fn ($value) => $this->translated('long_description', $value));
+    }
+
+    protected function specifications(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::make(
+            get: fn ($value) => $this->translated('specifications', self::decodeSpecifications($value)),
+            set: fn ($value) => $value === null ? null : json_encode(array_values((array) $value), JSON_UNESCAPED_UNICODE),
+        );
+    }
+
+    /** The Dutch (base) text, whatever the current language: for the admin form and Excel. */
+    public function baseText(string $field): mixed
+    {
+        $value = $this->attributes[$field] ?? null;
+
+        return $field === 'specifications' ? self::decodeSpecifications($value) : $value;
+    }
+
+    /** The text in one language, or null when that language has none (no fallback). */
+    public function textIn(string $field, string $locale): mixed
+    {
+        if ($locale === self::BASE_LOCALE) {
+            return $this->baseText($field);
+        }
+        $value = ($this->translations ?? [])[$locale][$field] ?? null;
+
+        return filled($value) ? $value : null;
+    }
+
+    private function translated(string $field, mixed $base): mixed
+    {
+        $locale = app()->getLocale();
+        if ($locale === self::BASE_LOCALE) {
+            return $base;
+        }
+
+        return $this->textIn($field, $locale) ?? $base;
+    }
+
+    private static function decodeSpecifications(mixed $value): ?array
+    {
+        if ($value === null || is_array($value)) {
+            return $value;
+        }
+        $decoded = json_decode((string) $value, true);
+
+        return is_array($decoded) ? $decoded : null;
+    }
 
     /** Kinds of price reduction: a percentage off, or a new (lower) price. */
     public const SALE_TYPES = ['percent', 'price'];

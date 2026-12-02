@@ -26,13 +26,29 @@ class ProductWriterController extends Controller
         abort_unless(ProductWriter::enabled(), 404);
 
         $validated = $request->validate([
-            'notes' => ['required', 'string', 'min:3', 'max:2000'],
-            'language' => ['required', 'in:' . implode(',', ProductWriter::LANGUAGES)],
+            // write: all languages from the notes; complete: the missing languages from the written ones.
+            'mode' => ['required', 'in:write,complete'],
+            'notes' => ['required_if:mode,write', 'nullable', 'string', 'min:3', 'max:2000'],
+            'texts' => ['required_if:mode,complete', 'nullable', 'array'],
+            'texts.*.name' => ['nullable', 'string', 'max:255'],
+            'texts.*.short_description' => ['nullable', 'string', 'max:5000'],
+            'texts.*.long_description' => ['nullable', 'string', 'max:20000'],
+            'texts.*.specifications' => ['nullable', 'array', 'max:30'],
+            'texts.*.specifications.*.key' => ['nullable', 'string', 'max:100'],
+            'texts.*.specifications.*.value' => ['nullable', 'string', 'max:1000'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'product_id' => ['nullable', 'integer', 'exists:products,id'],
             'images' => ['nullable', 'array', 'max:' . ProductWriter::MAX_IMAGES],
             'images.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ]);
+
+        $texts = array_intersect_key($validated['texts'] ?? [], array_flip(ProductWriter::LANGUAGES));
+        if ($validated['mode'] === 'complete') {
+            $written = array_filter($texts, fn ($t) => ProductWriter::isWritten($t));
+            if ($written === [] || count($written) === count(ProductWriter::LANGUAGES)) {
+                return response()->json(['message' => __('ai.writer.errors.nothing_to_complete')], 422);
+            }
+        }
 
         // Cost guard: a fixed number of AI requests per day for the whole admin panel.
         $key = 'ai-requests:' . now()->toDateString();
@@ -63,9 +79,11 @@ class ProductWriterController extends Controller
             : null;
 
         try {
-            $result = $writer->write($validated['notes'], $validated['language'], $category, $images);
+            $result = $validated['mode'] === 'write'
+                ? $writer->write((string) $validated['notes'], $category, $images)
+                : $writer->complete($texts, $category, $images, (string) ($validated['notes'] ?? ''));
         } catch (ProductWriterException $e) {
-            $code = in_array($e->getMessage(), ['busy', 'refused', 'unreadable'], true) ? $e->getMessage() : 'failed';
+            $code = in_array($e->getMessage(), ['busy', 'refused', 'unreadable', 'nothing_to_complete'], true) ? $e->getMessage() : 'failed';
 
             return response()->json(['message' => __('ai.writer.errors.' . $code)], 502);
         }

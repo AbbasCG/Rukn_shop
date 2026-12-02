@@ -137,7 +137,7 @@ class AdminProductController extends Controller
             'images' => 'nullable|array',
             'images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'is_active' => 'sometimes|boolean',
-        ] + $this->variantRules());
+        ] + $this->variantRules() + $this->translationRules());
 
         $validated['slug'] = $validated['slug'] ?? Product::uniqueSlug($validated['name']);
         $validated['is_active'] = $request->boolean('is_active');
@@ -155,6 +155,7 @@ class AdminProductController extends Controller
         if (empty($validated['specifications'])) {
             $validated['specifications'] = null;
         }
+        $validated['translations'] = $this->normalizeTranslations($request->input('translations', []));
 
         $variantInput = \Illuminate\Support\Arr::only($validated, ['size_system', 'sizes', 'colors', 'variants']);
         unset($validated['size_system'], $validated['sizes'], $validated['colors'], $validated['variants']);
@@ -219,7 +220,7 @@ class AdminProductController extends Controller
             'images_to_delete.*' => 'nullable|integer|exists:product_images,id',
             'primary_image_id' => 'nullable|integer|exists:product_images,id',
             'is_active' => 'sometimes|boolean',
-        ] + $this->variantRules());
+        ] + $this->variantRules() + $this->translationRules());
 
         $validated['slug'] = $validated['slug'] ?? $product->slug;
         $validated['is_active'] = $request->boolean('is_active');
@@ -237,6 +238,7 @@ class AdminProductController extends Controller
         if (empty($validated['specifications'])) {
             $validated['specifications'] = null;
         }
+        $validated['translations'] = $this->normalizeTranslations($request->input('translations', []));
 
         $variantInput = \Illuminate\Support\Arr::only($validated, ['size_system', 'sizes', 'colors', 'variants']);
         unset($validated['size_system'], $validated['sizes'], $validated['colors'], $validated['variants']);
@@ -407,6 +409,44 @@ class AdminProductController extends Controller
             })
             ->values()
             ->all();
+    }
+
+    /** English and Arabic texts (the Dutch base uses the normal fields). */
+    private function translationRules(): array
+    {
+        return [
+            'translations' => 'nullable|array',
+            'translations.*' => 'nullable|array',
+            'translations.*.name' => 'nullable|string|max:255',
+            'translations.*.short_description' => 'nullable|string|max:5000',
+            'translations.*.long_description' => 'nullable|string|max:20000',
+            'translations.*.specifications' => 'nullable|array',
+            'translations.*.specifications.*.key' => 'nullable|string|max:100',
+            'translations.*.specifications.*.value' => 'nullable|string|max:1000',
+        ];
+    }
+
+    /** Keep only known languages and filled-in texts; null when nothing is translated. */
+    private function normalizeTranslations(array $input): ?array
+    {
+        $translations = [];
+        foreach (Product::TRANSLATED_LOCALES as $locale) {
+            $texts = $input[$locale] ?? [];
+            if (! is_array($texts)) {
+                continue;
+            }
+            $clean = array_filter([
+                'name' => trim((string) ($texts['name'] ?? '')),
+                'short_description' => trim((string) ($texts['short_description'] ?? '')),
+                'long_description' => trim((string) ($texts['long_description'] ?? '')),
+                'specifications' => $this->normalizeSpecifications((array) ($texts['specifications'] ?? [])),
+            ], fn ($value) => $value !== '' && $value !== []);
+            if ($clean !== []) {
+                $translations[$locale] = $clean;
+            }
+        }
+
+        return $translations ?: null;
     }
 
     /**
