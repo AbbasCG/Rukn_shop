@@ -34,6 +34,10 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
+        // Shop settings from the admin panel, also for emails and reports sent
+        // by the scheduler. (Web requests: the ApplyShopSettings middleware.)
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\CommandStarting::class, fn () => \App\Support\ShopSettings::apply());
+
         // Who changed what in the admin panel.
         \App\Support\ActivityLog::register();
     }

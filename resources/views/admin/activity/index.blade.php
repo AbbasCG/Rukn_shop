@@ -55,6 +55,7 @@
             'newsletter' => $id ? r('admin.newsletters.edit', $id) : null,
             'user' => $id ? r('admin.users.edit', $id) : null,
             'size_guide' => r('admin.size-guide.edit'),
+            'settings' => r('admin.settings.edit'),
             'review' => r('admin.reviews.index'),
             'message' => r('admin.messages.index'),
             default => null,

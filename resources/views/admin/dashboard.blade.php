@@ -98,6 +98,17 @@
             <p class="mt-1">{{ __('admin.mail_queue.stuck_text') }}</p>
         </div>
     @endif
+
+    {{-- Setup not finished: shown until the shop is ready to sell --}}
+    @if ($openSteps = \App\Support\ShopSettings::openSteps())
+        <div class="flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="font-semibold">{{ trans_choice('settings.checklist.open', $openSteps, ['count' => $openSteps]) }}</p>
+                <p class="mt-1">{{ __('settings.checklist.dashboard_text') }}</p>
+            </div>
+            <a href="{{ r('admin.settings.edit') }}" class="btn-secondary btn-sm shrink-0">{{ __('settings.checklist.dashboard_link') }}</a>
+        </div>
+    @endif
 @endif
 
     {{-- Greeting band --}}

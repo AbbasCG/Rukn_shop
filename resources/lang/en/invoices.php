@@ -28,7 +28,7 @@ return [
     'open' => 'Not paid yet',
     'thanks' => 'Thank you for shopping with :name. Questions? :email',
     'download' => 'Download invoice :number (PDF)',
-    'admin_missing' => 'Invoices are missing business details that Dutch rules require: :fields. Add them to the .env file on the server.',
+    'admin_missing' => 'Invoices are missing business details that Dutch rules require: :fields. The owner can add them in Settings.',
     'credit' => [
         'number' => 'Credit note number',
         'date' => 'Credit note date',

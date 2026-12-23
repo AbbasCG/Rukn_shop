@@ -242,6 +242,10 @@ Route::prefix('{locale}')
             Route::middleware('adminSection:owner')->group(function () {
                 Route::resource('users', AdminUserController::class);
 
+                // Business details, shipping, contact and social links + setup checklist.
+                Route::get('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'edit'])->name('settings.edit');
+                Route::put('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('settings.update');
+
                 // Emails that failed in the background
                 Route::post('/mail-queue/retry', [\App\Http\Controllers\Admin\MailQueueController::class, 'retry'])->name('mail-queue.retry');
                 Route::post('/mail-queue/discard', [\App\Http\Controllers\Admin\MailQueueController::class, 'discard'])->name('mail-queue.discard');
@@ -271,8 +275,6 @@ Route::prefix('{locale}')
                 Route::get('/issue-reports/{report}/screenshot', [\App\Http\Controllers\Admin\IssueReportController::class, 'screenshot'])->whereNumber('report')->name('issue-reports.screenshot');
                 Route::resource('issue-reports', \App\Http\Controllers\Admin\IssueReportController::class)->only(['index', 'update', 'destroy'])->parameters(['issue-reports' => 'report']);
             });
-
-            // Future modules: settings
         });
 
         // Static pages

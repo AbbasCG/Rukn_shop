@@ -27,6 +27,7 @@
             ['label' => __('admin.sidebar.items.users'), 'route' => 'admin.users.index', 'icon' => 'users', 'can' => 'owner'],
         ],
         'system' => [
+            ['label' => __('settings.title'), 'route' => 'admin.settings.edit', 'icon' => 'cog', 'can' => 'owner', 'badge' => fn () => \App\Support\ShopSettings::openSteps()],
             ...(\App\Support\Ai\Ai::enabled() ? [['label' => __('ai_tools.hub.title'), 'route' => 'admin.ai.index', 'icon' => 'sparkles', 'can' => 'owner']] : []),
             ['label' => __('issue_reports.admin.title'), 'route' => 'admin.issue-reports.index', 'icon' => 'photo', 'can' => 'owner', 'badge' => fn () => \App\Models\IssueReport::unread()->count()],
             ['label' => __('staff.activity.title'), 'route' => 'admin.activity.index', 'icon' => 'clock', 'can' => 'owner'],

@@ -63,6 +63,7 @@ return [
         'image' => 'productfoto',
         'category' => 'categorie',
         'size_guide' => 'de maattabel',
+        'settings' => 'de winkelinstellingen',
         'order' => 'bestelling',
         'return' => 'retour',
         'coupon' => 'kortingscode',

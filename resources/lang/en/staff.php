@@ -63,6 +63,7 @@ return [
         'image' => 'product photo',
         'category' => 'category',
         'size_guide' => 'the size guide',
+        'settings' => 'the shop settings',
         'order' => 'order',
         'return' => 'return',
         'coupon' => 'discount code',
