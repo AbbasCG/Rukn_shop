@@ -28,7 +28,7 @@ return [
     'open' => 'Nog niet betaald',
     'thanks' => 'Bedankt voor je bestelling bij :name. Vragen? :email',
     'download' => 'Factuur :number downloaden (pdf)',
-    'admin_missing' => 'Op de facturen ontbreken bedrijfsgegevens die verplicht zijn: :fields. Vul ze in in het .env-bestand op de server.',
+    'admin_missing' => 'Op de facturen ontbreken bedrijfsgegevens die verplicht zijn: :fields. De eigenaar kan ze invullen bij Instellingen.',
     'credit' => [
         'number' => 'Creditfactuurnummer',
         'date' => 'Datum creditfactuur',

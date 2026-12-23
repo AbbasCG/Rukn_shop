@@ -173,7 +173,7 @@ class InvoicesTest extends TestCase
         $this->actingAs($this->admin)->get("/en/admin/orders/{$order->id}")->assertDontSee('Invoices are missing');
 
         config(['shop.business.vat_id' => null]);
-        $this->actingAs($this->admin)->get("/en/admin/orders/{$order->id}")->assertSee('Invoices are missing')->assertSee('SHOP_BUSINESS_VAT_ID');
+        $this->actingAs($this->admin)->get("/en/admin/orders/{$order->id}")->assertSee('Invoices are missing')->assertSee('VAT number (btw-id)');
 
         $this->actingAs(User::factory()->create())->get("/en/admin/orders/{$order->id}/invoice")->assertForbidden();
     }

@@ -37,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
             return route('login', ['locale' => $locale]);
         });
 
+        // Shop details and policies saved in admin → Settings.
+        $middleware->append(\App\Http\Middleware\ApplyShopSettings::class);
+
         // Anonymous visitor statistics (no cookies): counted after the response.
         $middleware->web(append: [\App\Http\Middleware\TrackVisit::class]);
 

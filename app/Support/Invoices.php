@@ -109,9 +109,9 @@ class Invoices
         $business = config('shop.business');
 
         return array_values(array_filter([
-            blank($business['address'] ?? null) ? 'SHOP_BUSINESS_ADDRESS' : null,
-            blank($business['kvk'] ?? null) ? 'SHOP_BUSINESS_KVK' : null,
-            blank($business['vat_id'] ?? null) ? 'SHOP_BUSINESS_VAT_ID' : null,
+            blank($business['address'] ?? null) ? __('settings.fields.business_address') : null,
+            blank($business['kvk'] ?? null) ? __('settings.fields.business_kvk') : null,
+            blank($business['vat_id'] ?? null) ? __('settings.fields.business_vat_id') : null,
         ]));
     }
 }
